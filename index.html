@@ -1,12 +1,13 @@
 <!DOCTYPE html>
-<!--  this mod is vibecoded sorry-->
+<!-- this mod is vibecoded sorry. -->
 <html>
 <head>
 	<meta charset="utf-8">
 	<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 	<title>Ragdoll Hit</title>
 	<script id="rh-inputfix">
-(function () {
+  
+  (function () {
   var pd = Event.prototype.preventDefault;
   var TYPES = /^(key(down|press|up)|beforeinput|input|(mouse|pointer)(down|up)|touch(start|end)|click|dblclick|contextmenu|wheel)$/;
   function editable(t) {
@@ -1176,6 +1177,8 @@ window.__gameFrameworkSrc = "\nvar unityFramework = (() => {\n  var _scriptDir =
     var two = false; try { two = !!(window.__rhIn2p && window.__rhIn2p()); } catch (e) {}
     inPvpScene = two || (!isSpScene && s > 0);   // decided by the LOADED scene, not by which menu tab is open
     if (inPvpScene) { applyVoid('pvp', window.__pvpShow || (!pvpRandom && curVal.pvp ? curVal.pvp : -1)); lastScene = s; return; }   // 2P arena: that map's own void (custom keeps its height, built-in = default), never the last solo map's
+    // ORIGINAL 1P LEVELS (scenes 1..120) always use the game's own void (-7 / -10), never a height left over from a custom map played before
+    if (s >= 1 && s <= 120) { if (!keepV || keepV[0] !== 'sp' || keepV[1] !== s) { keepV = ['sp', s]; try { localStorage.setItem('rh_last_sp', String(s)); } catch (e) {} } applyVoid('sp', s); }
     if (s === lastScene) { if (keepV) applyVoid(keepV[0], keepV[1]); return; }   // re-assert the void every tick so nothing can reset it
     lastScene = s;
     if (!firstCustom && s > 120 && curVal.sp > 120) { firstCustom = s - (curVal.sp - 121); try { localStorage.setItem('rh5_import_first', String(firstCustom)); } catch (e) {} }   // old import: learn it from the first custom pick
