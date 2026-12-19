@@ -1,0 +1,294 @@
+<style id="v4css">
+/* ===== v4: one design system for the whole editor =====
+   Same look as the game's menus (flat greys, dark outlines, amber), but every screen now shares
+   the same sizes, spacing, buttons, panels and dialogs. Change the look here, in one place. */
+:root{
+ --k-ink:#1c1c1e;      /* outlines */
+ --k-base:#2b2b2f;     /* bars */
+ --k-well:#333336;     /* inputs, wells */
+ --k-card:#404040;     /* cards, dialogs */
+ --k-raise:#55555b;    /* buttons */
+ --k-hi:#66666d;       /* button hover */
+ --k-dim:#b9b9bd;
+ --k-r:10px;           /* corner radius */
+ --k-h:38px;           /* control height */
+}
+
+/* ---------- buttons: one shape everywhere ---------- */
+#app #top.v4 button,#v4sel button,#app #tools button,#app #tools2 button,#app #mtog button{
+ height:var(--k-h);min-width:var(--k-h);padding:0 11px;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ background:var(--k-raise);color:#fff;border:2px solid var(--k-ink)!important;border-radius:var(--k-r)!important;box-shadow:0 3px 0 var(--k-ink);
+ font:400 13px/1 RHText,"Arial Black",sans-serif!important;letter-spacing:.4px;white-space:nowrap;cursor:pointer;transition:background .1s,transform .05s}
+#app #top.v4 button:hover:not(:disabled),#v4sel button:hover:not(:disabled),#app #tools button:hover,#app #tools2 button:hover,#app #mtog button:hover{background:var(--k-hi)}
+#app #top.v4 button:active:not(:disabled),#v4sel button:active:not(:disabled){transform:translateY(3px);box-shadow:none}
+#app #top.v4 button:disabled,#v4sel button:disabled{opacity:.4;cursor:default;box-shadow:0 3px 0 var(--k-ink)}
+#app #top.v4 button.on,#app #tools button.on,#app #tools2 button.on,#app #mtog button.on{background:var(--amber)!important;color:#2a1a00!important}
+#app #top.v4 button.primary{background:var(--amber)!important;color:#2a1a00!important}
+#app #top.v4 button.primary:hover{background:#ffd073!important}
+#app #top.v4 button svg,#v4sel button svg{width:19px;height:19px;flex:none}
+#app #top.v4 button[data-lb]::after{display:none}
+#app #top.v4 button.danger:hover:not(:disabled),#v4sel button.danger:hover:not(:disabled){background:#c0392b!important}
+
+/* ---------- top bar ---------- */
+#app #top.v4{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:0;height:60px;padding:0 10px!important;overflow:visible!important;
+ background:var(--k-base)!important;border-bottom:3px solid var(--k-ink);box-shadow:none}
+#app #top.v4>*{flex:none}
+#top.v4 .v4g{display:flex;align-items:center;gap:6px;padding:0 12px;position:relative}
+#top.v4 .v4g+.v4g::before,#top.v4 .grp.brand+.v4g::before{content:"";position:absolute;left:0;top:50%;height:26px;margin-top:-13px;width:2px;border-radius:2px;background:var(--k-ink);box-shadow:1px 0 0 #ffffff12}
+#top.v4 .v4sp{flex:1 1 0!important;min-width:8px}
+#top.v4 .v4hold{display:none!important}
+#top.v4 .grp.brand{flex:0 1 auto!important;min-width:0!important;gap:8px;padding-right:4px}
+#top.v4 .grp.brand #pjName{width:200px;min-width:120px;height:var(--k-h);font:400 14px RHText,"Arial Black",sans-serif;letter-spacing:.4px}
+#top.v4 .grp.brand #tabs{flex:none!important}
+#top.v4 #bStep{height:var(--k-h);width:auto;min-width:74px;padding:0 6px;font:400 13px RHText,"Arial Black",sans-serif;letter-spacing:.4px;cursor:pointer}
+/* text labels: always on the three big actions, on every button when there is room */
+#app #top.v4 button span{display:none!important}
+#app #top.v4 #bPlay span,#app #top.v4 #bSave span,#app #top.v4 #bExport span,#app #top.v4 #v3search span{display:inline!important}
+#app #top.v4 #v3search{min-width:190px;justify-content:flex-start;color:var(--k-dim);padding:0 10px}
+#app #top.v4 #v3search kbd{margin-left:auto;background:var(--k-well);border:2px solid var(--k-ink);border-radius:6px;color:#fff;padding:2px 6px;font:700 10px/12px system-ui,sans-serif}
+@media(min-width:1760px){#app #top.v4 .v4g[data-g=edit] button span,#app #top.v4 .v4g[data-g=pick] button span,#app #top.v4 .v4g[data-g=view] button span{display:inline!important}}
+@media(max-width:1330px){#app #top.v4 #v3search{min-width:0}#app #top.v4 #v3search span,#app #top.v4 #v3search kbd{display:none!important}}
+@media(max-width:1250px){#app #top.v4 #bSave span,#app #top.v4 #bExport span{display:none!important}#top.v4 .v4g{padding:0 7px}#top.v4 .grp.brand #pjName{width:130px}}
+#app #top.v4 #bSave.dirty::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 2px var(--k-ink);margin-left:-2px}
+#app #top.v4 #bSave.dirty{box-shadow:0 3px 0 var(--k-ink)}
+#top.v4 button i.car{font-style:normal;opacity:.7;font-size:10px;margin-left:-2px}
+
+/* ---------- hover help (replaces the plain browser tooltips) ---------- */
+#v4tip{position:fixed;z-index:100002;display:none;max-width:260px;padding:7px 10px 8px;border-radius:9px;background:var(--k-ink);color:#fff;border:2px solid #000;box-shadow:0 4px 14px #0008;pointer-events:none;font:12.5px/1.35 "Trebuchet MS",system-ui,sans-serif}
+#v4tip b{font:400 14px RHText,"Arial Black",sans-serif;letter-spacing:.4px;color:var(--amber)}
+#v4tip kbd{margin-left:6px;background:var(--k-well);border:1px solid #555;border-bottom-width:2px;border-radius:5px;padding:0 5px;font:700 10.5px/15px system-ui,sans-serif;color:#fff;vertical-align:1px}
+#v4tip p{margin:3px 0 0;color:var(--k-dim)}
+#rhtip{display:none!important}
+
+/* ---------- selection bar on the map ---------- */
+#v4sel{position:absolute;top:58px;left:50%;transform:translateX(-50%);z-index:4;display:none;align-items:center;gap:5px;padding:6px 8px 9px;background:var(--k-card);border:3px solid var(--k-ink);border-radius:13px;box-shadow:0 5px 0 var(--k-ink);max-width:calc(100% - 16px)}
+#v4sel.on{display:flex}
+#v4sel .n{padding:0 8px 0 4px;color:var(--amber);font:400 14px RHText,"Arial Black",sans-serif;letter-spacing:.4px;white-space:nowrap}
+#v4sel .sep{width:2px;height:24px;border-radius:2px;background:var(--k-ink);margin:0 3px;box-shadow:1px 0 0 #ffffff12}
+#v4sel button{padding:0;width:var(--k-h)}
+
+/* ---------- objects panel ---------- */
+.v4lh{position:sticky;top:-8px;z-index:4;margin:-8px -8px 10px;padding:8px;background:var(--panel);border-bottom:3px solid var(--k-ink)}
+.v4lh .ltabs{margin:0 0 8px}
+.v4search{position:relative}
+.v4search #q{height:var(--k-h);padding:0 34px 0 36px!important;margin:0;border-radius:var(--k-r)!important;font-size:14px}
+.v4search>svg{position:absolute;left:11px;top:50%;width:16px;height:16px;margin-top:-8px;color:var(--k-dim);pointer-events:none}
+.v4search .x{position:absolute;right:5px;top:50%;margin-top:-14px;width:28px;height:28px;padding:0;display:none;align-items:center;justify-content:center;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--k-dim);font-size:18px;line-height:1;cursor:pointer}
+.v4search.has .x{display:flex}.v4search .x:hover{color:#fff}
+.v4search kbd{position:absolute;right:9px;top:50%;margin-top:-9px;pointer-events:none}.v4search.has kbd,.v4search:focus-within kbd{display:none}
+#left #chips{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;margin:8px -8px 0;padding:2px 8px 3px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 8px,#000 calc(100% - 22px),transparent)}
+#left #chips::-webkit-scrollbar{display:none}
+#left #chips button{flex:none;height:30px;padding:0 11px!important;font-size:12px}
+#left .szrow{margin-top:8px}
+#left .szrow input[type=range]{accent-color:var(--amber)}
+#left #grid .pc{border-radius:12px!important}
+
+/* ---------- settings panel: same rows and cards everywhere ---------- */
+:root{--lw:250px;--rw:272px}
+#right .row:has(>input[type=text]),#right .row:has(>textarea){grid-template-columns:minmax(0,1fr);gap:4px}
+#right .row{grid-template-columns:96px minmax(0,1fr);gap:8px;margin-bottom:7px;min-height:30px}
+#right .row>label{color:var(--k-dim);font-size:12.5px;line-height:1.25}
+#right .row input[type=number],#right .row input[type=text],#right .row select{height:32px;padding:0 8px!important}
+#right .row input[type=number]{-moz-appearance:textfield}#right .row input[type=number]::-webkit-inner-spin-button{opacity:.5}
+#right .card{padding:10px 12px 12px;margin-bottom:12px}
+#right .card>h3{margin:0 0 10px;padding-bottom:8px;border-bottom:2px solid var(--k-ink)}
+#right .card .hint{color:var(--k-dim);line-height:1.4}
+#right .card .btns{gap:7px}
+#right .card .btns button{height:34px;padding:0 8px;min-width:0}
+.ptabs button{height:34px}
+.v4tabs-hint{color:var(--k-dim);font-size:12px;margin:-2px 2px 8px}
+
+/* ---------- menus and dialogs: one surface ---------- */
+dialog,#v3pal .box,#v3help .box,#mapsPop,#exMenu,.v4menu{background:var(--k-card)!important;color:#fff;border:3px solid var(--k-ink)!important;border-radius:14px!important;box-shadow:0 5px 0 var(--k-ink)!important;backdrop-filter:none!important}
+dialog::backdrop,#v3pal,#v3help{background:#000a}
+dialog h2,dialog h3,#v3help header h2{font:400 21px/1.15 RHText,"Arial Black",sans-serif!important;letter-spacing:.5px;color:var(--amber)}
+#v3pal input{background:var(--k-well)!important;border:0!important;border-bottom:3px solid var(--k-ink)!important;border-radius:0!important;height:52px;font-size:16px}
+#v3pal li{border-radius:8px}#v3pal li.on{background:var(--amber);color:#2a1a00}#v3pal li.on .k{color:#2a1a00aa}
+#v3pal .foot{border-top:3px solid var(--k-ink);background:var(--k-base)}
+#v3help header{border-bottom:3px solid var(--k-ink)}
+#v3help nav button{height:32px;padding:0 12px}
+#v3help .body{background:transparent}
+kbd{background:var(--k-well)!important;border:2px solid var(--k-ink)!important;border-bottom-width:3px!important;border-radius:6px!important;color:#fff}
+.v4menu{padding:5px!important;min-width:200px;font:13px "Trebuchet MS",system-ui,sans-serif!important}
+.v4menu>div{padding:7px 11px!important;border-radius:7px!important}
+.v4menu>div[style*="pointer"]:hover{background:var(--amber)!important;color:#2a1a00}
+.v4menu>div[style*="height: 1px"]{height:2px!important;background:var(--k-ink)!important;margin:4px 2px!important;padding:0!important}
+#exMenu small{font-family:"Trebuchet MS",system-ui,sans-serif!important;text-transform:none!important;letter-spacing:0!important;font-size:12px!important;font-weight:400!important;color:var(--k-dim)}
+#exMenu button{border-radius:8px!important}#exMenu button:hover{background:var(--k-raise)!important}
+
+.pkMaps,.pkPrev,.pkCover,#pkD,#cropcv{background:var(--k-well)!important;border:2px solid var(--k-ink)!important;border-radius:10px!important}
+.pkRow:hover{background:var(--k-raise)!important}
+/* ---------- small things ---------- */
+#status{border:2px solid var(--k-ink)!important;background:#14151acc!important;border-radius:9px}
+input[type=range]{accent-color:var(--amber)}
+:focus-visible{outline:2px solid var(--amber)!important;outline-offset:2px}
+@media(min-width:801px){#app #top.v4 #tR{display:none!important}}
+@media(max-width:800px){
+ #app #top.v4{height:56px;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none}#app #top.v4::-webkit-scrollbar{display:none}
+ #top.v4 .grp.brand{flex:none!important}#top.v4 .grp.brand #pjName{width:104px;min-width:0}#top.v4 .v4sp{display:none}
+ #v4sel{top:auto;bottom:calc(42% + 10px)}#v4sel .n{display:none}#top.v4 .v4g{padding:0 6px}#app #top.v4 #v3search{display:none}
+ #app #top.v4 button{height:40px;min-width:40px}
+ #top.v4 .v4g[data-g=act]{order:1}#top.v4 .v4g[data-g=edit]{order:2}#top.v4 .v4g[data-g=pick]{order:3}#top.v4 .v4g[data-g=view]{order:4}#top.v4 .v4g[data-g=help]{order:5}#top.v4 .v4hold{order:9}
+ #app #top.v4 #bSave span,#app #top.v4 #bExport span{display:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<script id="v4js">
+/* ===== v4 behaviour: toolbar layout, selection bar, hover help, panel header, and the RH mod API ===== */
+(function(){
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],G=id=>document.getElementById(id);
+const guard=(n,f)=>{try{f()}catch(e){console.warn('v4 '+n,e)}};
+
+/* ---------------------------------------------------------------------------------------------
+   RH: a small public API so new features can be added without touching the editor's internals.
+   See DEV/NOTES.md for examples.  Everything here is optional: if a mod throws, the editor keeps working.
+   --------------------------------------------------------------------------------------------- */
+const RHcards=[],RHcmds=[],RHkeys=[],RHon={};
+const RH=window.RH={
+ version:4,
+ map:()=>M(),                              // the map being edited
+ selection:()=>sel.slice(),                // selected pieces
+ toast:(m,err)=>toast(m,err),
+ refresh:()=>{panel();draw()},             // redraw the side panel and the map
+ act:f=>act(f),                            // run f() as ONE undoable change
+ on:(ev,f)=>{(RHon[ev]=RHon[ev]||[]).push(f);return RH},   // 'panel' (after the settings panel is drawn)
+ emit:(ev,...a)=>(RHon[ev]||[]).forEach(f=>{try{f(...a)}catch(e){console.warn('RH.on '+ev,e)}}),
+ /* a card in the settings panel:
+    RH.card({id:'my',tab:'object'|'map'|'editor',title:'My card',order:40,when:(m,one)=>!!one,render:(m,one)=>htmlStringOrElement}) */
+ card:o=>{RHcards.push(o);return RH},
+ /* a Ctrl+K command: RH.command({title:'Do a thing',run:()=>{...},when:()=>true}) */
+ command:o=>{RHcmds.push(o);return RH},
+ /* a keyboard shortcut: RH.key('ctrl+shift+l','Describe it',()=>{...}) */
+ key:(combo,desc,fn)=>{RHkeys.push({combo:combo.toLowerCase(),fn});try{__v3.keys.push([combo.replace(/\+/g,' ').replace(/\b\w/g,c=>c.toUpperCase()),desc])}catch(e){}return RH},
+ /* a page in the Help window: RH.help('My feature','<p>how it works</p>') */
+ help:(t,h)=>{try{__v3.helpPages.push([t,h])}catch(e){}return RH},
+ /* a button in the top bar: RH.toolbar({id:'bMine',tip:'Name',keys:'Ctrl M',desc:'What it does',icon:'<svg…>',label:'Mine',group:'edit'|'pick'|'view'|'right',run:()=>{...}}) */
+ toolbar:o=>{addToolbar(o);return RH},
+ _inject(R,m,one){$$(':scope>.card[data-rh]',R).forEach(e=>e.remove());
+  for(const c of RHcards){if(c.when&&!c.when(m,one))continue;const n=c.render(m,one);if(n==null||n===false)continue;
+   const el=document.createElement('div');el.className='card';el.dataset.rh=c.id;el.dataset.rhTab=c.tab||'object';el.dataset.rhOrder=c.order==null?40:c.order;
+   const h=document.createElement('h3');h.textContent=c.title||c.id;el.appendChild(h);
+   if(typeof n==='string'){const d=document.createElement('div');d.innerHTML=n;el.append(...d.childNodes)}else el.appendChild(n);
+   R.appendChild(el)}},
+ _cmds:()=>RHcmds.filter(c=>!c.when||c.when()).map(c=>({t:c.title,k:c.kind||'command',run:c.run}))
+};
+addEventListener('keydown',e=>{if(!RHkeys.length||/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||''))return;
+ const k=(e.ctrlKey||e.metaKey?'ctrl+':'')+(e.shiftKey?'shift+':'')+(e.altKey?'alt+':'')+e.key.toLowerCase();
+ const h=RHkeys.find(x=>x.combo===k);if(h){e.preventDefault();e.stopImmediatePropagation();try{h.fn()}catch(x){console.warn('RH.key',x)}}},true);
+
+/* ---------------------------------------------------------------------------------------------
+   Hover help: one tooltip style, with the shortcut shown as a key cap
+   --------------------------------------------------------------------------------------------- */
+const TIPS={mCur:['All maps','','Back to your list of maps.'],bUndo:['Undo','Ctrl Z','Take back the last change.'],bRedo:['Redo','Ctrl Y','Put back what you undid.'],
+ bMulti:['Multi-select','Shift','Drag a box on empty space to pick several objects. Click to add or remove one.'],bPaint:['Paint copies','','Drag a selected object to stamp copies of it along the way.'],
+ bSnap:['Snap','S','Objects line up with the grid and with each other. Hold Alt while dragging to skip it.'],bStep:['Snap size','','How far one snap step is.'],
+ bFit:['Fit view','Home','Zoom so the whole map is visible.'],tL:['Objects panel','','Show or hide the object list.'],v3search:['Search','Ctrl K','Find any object, action, map or setting.'],
+ bHelp:['Help','?','How the editor works, and every shortcut.'],bPlay:['Playtest','Ctrl Enter','Try this map in the game.'],bSave:['Save','Ctrl S','Saves in this browser and updates your .rhm file.'],
+ bExport:['Export','Ctrl Shift S','Get files you can import into the game.'],
+ sRL:['Rotate left','Shift R','Turn 90° left.'],sRR:['Rotate right','R','Turn 90° right.'],sFH:['Flip left-right','F','Mirror sideways.'],sFV:['Flip up-down','Shift F','Mirror upside down.'],
+ sD:['Duplicate','Ctrl D','Make a copy right on top of it.'],sMir:['Mirrored copy','M','Copy it to the other side of the map, flipped.'],sX:['Delete','Del','Remove the selection.']};
+const tip=document.createElement('div');tip.id='v4tip';document.body.appendChild(tip);
+function tipOf(el){const id=el.id;if(TIPS[id])return TIPS[id];const t=el.dataset.v4t||'';if(!t)return null;
+ const m=t.match(/^(.*?)\s*\(([^()]{1,24})\)\s*$/);return m?[m[1].split('. ')[0],m[2].replace(/\+/g,' '),m[1].includes('. ')?m[1].split('. ').slice(1).join('. '):'']:[t.split('. ')[0],'',t.split('. ').slice(1).join('. ')]}
+function prime(){$$('#top button,#top select,#tools button,#mtog button').forEach(b=>{const t=b.getAttribute('title');if(t){if(!b.dataset.v4t||b.dataset.v4t!==t)b.dataset.v4t=t;b.removeAttribute('title');if(!b.getAttribute('aria-label')&&!(b.textContent||'').trim())b.setAttribute('aria-label',tipOf(b)?tipOf(b)[0]:t)}
+  if(b.dataset.tip&&!b.dataset.v4t)b.dataset.v4t=b.dataset.tip})}
+document.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const el=e.target.closest&&e.target.closest('#top [id],#top select,#v4sel button,#tools button,#mtog button');
+ if(!el||el.id==='pjName'||!(el.matches('button,select')))return hideTip();prime();const t=tipOf(el);if(!t)return hideTip();
+ tip.innerHTML='<b>'+esc(t[0])+'</b>'+(t[1]?t[1].split(' ').map(k=>'<kbd>'+esc(k)+'</kbd>').join(''):'')+(t[2]?'<p>'+esc(t[2])+'</p>':'');tip.style.display='block';
+ const r=el.getBoundingClientRect(),w=tip.offsetWidth;tip.style.left=Math.max(6,Math.min(innerWidth-w-6,r.left+r.width/2-w/2))+'px';
+ const below=r.bottom+8+tip.offsetHeight<innerHeight;tip.style.top=(below?r.bottom+8:r.top-tip.offsetHeight-8)+'px'},true);
+const hideTip=()=>{tip.style.display='none'};
+document.addEventListener('pointerout',e=>{if(e.target.closest&&e.target.closest('#top,#v4sel,#tools,#mtog'))hideTip()},true);
+document.addEventListener('pointerdown',hideTip,true);addEventListener('blur',hideTip);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------------------------------------------------------------------------------------------
+   Top bar: brand | Edit | Select | View .............. Search Help | Playtest Save Export
+   The old buttons are MOVED (not copied), so every handler and shortcut keeps working.
+   --------------------------------------------------------------------------------------------- */
+const top=G('top');let hold=null;
+function mkGroup(name){const g=document.createElement('div');g.className='v4g';g.dataset.g=name;return g}
+function build(){top.classList.add('v4');
+ const brand=$('.grp.brand',top);hold=document.createElement('div');hold.className='v4hold';
+ const gE=mkGroup('edit'),gP=mkGroup('pick'),gV=mkGroup('view'),sp=document.createElement('div'),gH=mkGroup('help'),gA=mkGroup('act');sp.className='v4sp';
+ const mv=(g,ids)=>ids.forEach(id=>{const b=G(id);if(b)g.appendChild(b)});
+ mv(gE,['bUndo','bRedo']);mv(gP,['bMulti','bPaint','bSnap','bStep']);mv(gV,['bFit','tL','tR']);mv(gH,['v3search','bHelp']);mv(gA,['bPlay','bSave','bExport']);
+ // Playtest is the main button now; Save is a normal one that shows a dot when there is something to save
+ keepPrimary();
+ // everything else stays in the page (hidden) so the right-click menu, shortcuts and Ctrl+K can still use it
+ $$(':scope>*',top).forEach(el=>{if(el!==brand&&el!==gE&&el!==gP&&el!==gV&&el!==gH&&el!==gA&&el!==sp&&!el.classList.contains('v4hold'))hold.appendChild(el)});
+ // the caret on Export
+ const ex=G('bExport');if(ex&&!ex.querySelector('i.car'))ex.insertAdjacentHTML('beforeend','<i class="car">▾</i>');
+ top.append(brand||'',gE,gP,gV,sp,gH,gA,hold);prime()}
+// Playtest is the main button now; Save is a normal one that shows a dot when there is something to save.
+// (Some older code puts "primary" back on Save, so this is re-applied whenever the class changes.)
+let fixes=0;function keepPrimary(){const pl=G('bPlay'),sv=G('bSave');if(pl&&!pl.classList.contains('primary'))pl.classList.add('primary');if(sv&&sv.classList.contains('primary'))sv.classList.remove('primary')}
+const pm=new MutationObserver(()=>{if(fixes++<50)keepPrimary()});
+guard('toolbar',()=>{build();['bPlay','bSave'].forEach(id=>{const b=G(id);if(b)pm.observe(b,{attributes:true,attributeFilter:['class']})});setTimeout(()=>{fixes=0;keepPrimary()},0);addEventListener('load',()=>{fixes=0;keepPrimary()})});
+// keep the hidden holder last and refill it if other code adds buttons later
+new MutationObserver(()=>{guard('keep',()=>{$$(':scope>button,:scope>.grp.seg',top).forEach(el=>hold&&hold.appendChild(el));if(hold&&top.lastElementChild!==hold)top.appendChild(hold);prime()})}).observe(top,{childList:true});
+function addToolbar(o){const b=document.createElement('button');b.type='button';b.id=o.id||('bMod'+Math.random().toString(36).slice(2,6));b.dataset.v4t=o.tip?o.tip+(o.keys?' ('+o.keys+')':'')+(o.desc?'. '+o.desc:''):'';
+ b.innerHTML=(o.icon||'')+(o.label?'<span>'+esc(o.label)+'</span>':'');b.onclick=()=>{try{o.run()}catch(e){console.warn(e);toast('Something went wrong',1)}};
+ if(o.tip)TIPS[b.id]=[o.tip,o.keys||'',o.desc||''];
+ const g=$('.v4g[data-g='+(o.group||'edit')+']',top)||$('.v4g[data-g=edit]',top);g.appendChild(b)}
+
+/* ---------------------------------------------------------------------------------------------
+   Selection bar: the things you do to a selection, right on the map
+   --------------------------------------------------------------------------------------------- */
+const stage=G('stage');let bar=null;
+guard('selbar',()=>{bar=document.createElement('div');bar.id='v4sel';bar.setAttribute('role','toolbar');bar.setAttribute('aria-label','Selection');
+ const defs=[['sRL','bRL'],['sRR','bRR'],['sFH','bFH'],['sFV','bFV'],'|',['sD','bD'],['sMir','bMir'],'|',['sX','bX','danger']];
+ bar.innerHTML='<span class="n"></span>';
+ for(const d of defs){if(d==='|'){bar.insertAdjacentHTML('beforeend','<i class="sep"></i>');continue}
+  const src=G(d[1]);if(!src)continue;const b=document.createElement('button');b.type='button';b.id=d[0];if(d[2])b.className=d[2];
+  const sv=src.querySelector('svg');b.innerHTML=sv?sv.outerHTML:(src.textContent||'?');b.setAttribute('aria-label',TIPS[d[0]][0]);
+  b.addEventListener('click',()=>{src.click()});bar.appendChild(b)}
+ stage.appendChild(bar)});
+function syncBar(){if(!bar)return;let n=0;try{n=sel.length+(selSp?1:0)}catch(e){}
+ bar.classList.toggle('on',n>0);const t=$('.n',bar);if(t)t.textContent=n>1?n+' selected':'1 selected'}
+const pn0=panel;panel=function(...a){const r=pn0.apply(this,a);guard('panel hook',()=>{syncBar();RH.emit('panel')});return r};
+
+/* ---------------------------------------------------------------------------------------------
+   Objects panel: a header that stays put (tabs, search, categories, tile size)
+   --------------------------------------------------------------------------------------------- */
+guard('leftheader',()=>{const L=G('left'),q=G('q');if(!L||!q)return;
+ const lh=document.createElement('div');lh.className='v4lh';const lt=$('.ltabs',L),ch=G('chips'),sz=$('.szrow',L);
+ const sw=document.createElement('div');sw.className='v4search';
+ sw.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><button type="button" class="x" aria-label="Clear search">×</button><kbd>/</kbd>';
+ sw.insertBefore(q,sw.querySelector('.x'));q.placeholder='Search objects';
+ const upd=()=>sw.classList.toggle('has',!!q.value);q.addEventListener('input',upd);
+ $('.x',sw).onclick=()=>{q.value='';q.dispatchEvent(new Event('input',{bubbles:true}));upd();q.focus()};
+ if(lt)lh.appendChild(lt);lh.appendChild(sw);if(ch)lh.appendChild(ch);if(sz)lh.appendChild(sz);L.prepend(lh);
+ // scroll the category row with the mouse wheel
+ if(ch)ch.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){ch.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
+ // Esc in the search box clears it, "/" jumps to it
+ q.addEventListener('keydown',e=>{if(e.key==='Escape'){if(q.value){$('.x',sw).click()}else q.blur();e.stopPropagation()}});
+ addEventListener('keydown',e=>{if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||'')&&!document.querySelector('dialog[open],#v3pal.on,#v3help.on,#projects')){
+   e.preventDefault();if(L.classList.contains('ex'))$$('.ltabs button',L)[0]?.click();document.getElementById('app').classList.remove('noL');q.focus();q.select()}},true)});
+// the explorer view keeps its own tab bar inside the new header
+const st=document.createElement('style');st.textContent='#left.ex>.v4lh:not(#a1):not(#a2){display:block!important}#left.ex>.v4lh>:not(.ltabs){display:none!important}';document.head.appendChild(st);
+
+/* ---------------------------------------------------------------------------------------------
+   Menus and dialogs
+   --------------------------------------------------------------------------------------------- */
+// the right-click menu is built inside a closed scope, so tag it when it appears
+guard('menu',()=>{new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1&&n.parentNode===document.body&&/z-index:\s*99999/.test(n.getAttribute('style')||'')&&/position:\s*fixed/.test(n.getAttribute('style')||''))n.classList.add('v4menu')}).observe(document.body,{childList:true})});
+guard('dialogs',()=>{['dlg','guide'].forEach(id=>{const d=G(id);if(d)d.addEventListener('mousedown',e=>{if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()})})});
+
+/* ---------------------------------------------------------------------------------------------
+   Ctrl+K commands for everything that no longer has a visible button
+   --------------------------------------------------------------------------------------------- */
+const hasSel=()=>{try{return sel.length>0}catch(e){return false}};
+const click=id=>()=>{const b=G(id);if(b)b.click()};
+[['Rotate right (R)','bRR'],['Rotate left (Shift+R)','bRL'],['Flip left-right (F)','bFH'],['Flip up-down (Shift+F)','bFV'],['Duplicate (Ctrl+D)','bD'],['Mirrored copy (M)','bMir'],['Delete selection (Del)','bX']]
+ .forEach(([t,id])=>RH.command({title:t,kind:'selection',when:hasSel,run:click(id)}));
+[['Select all (Ctrl+A)','bAll'],['Copy this map','bDup'],['Map packs','bPack'],['Open a map file','bLoad'],['Where is it? (find a setting)','bGuide']]
+ .forEach(([t,id])=>RH.command({title:t,kind:'action',when:()=>!!G(id),run:click(id)}));
+RH.command({title:'Show or hide the settings panel',kind:'view',run:click('tR')});
+RH.command({title:'Focus the object search (/)',kind:'view',run:()=>{const q=G('q');if(q){G('app').classList.remove('noL');q.focus();q.select()}}});
+
+try{panel();syncBar()}catch(e){}
+RH.emit('ready');
+console.info('RH mod API ready: window.RH');
+})();
+</script>

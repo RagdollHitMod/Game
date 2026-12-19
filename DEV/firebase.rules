@@ -1,0 +1,335 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---- ROLES: users/{uid}.role = 'owner' | 'mod'. The first owner is set BY HAND in the console (FIREBASE_SETUP.txt); owners appoint mods.
+    //      BANS: a document banned/{uid}. Staff need a verified email. ----
+    function userPath(u) { return /databases/$(database)/documents/users/$(u); }
+    function roleOfDoc(d) { return d.get('num', 0) == 1 ? 'owner' : d.get('role', ''); }   // account ID 1 is always the owner
+    function roleOfUser(u) { return exists(userPath(u)) ? roleOfDoc(get(userPath(u)).data) : ''; }
+    function verified() { return request.auth != null && request.auth.token.email_verified == true; }
+    function isOwner() { return verified() && roleOfUser(request.auth.uid) == 'owner'; }
+    function isMod() { return verified() && roleOfUser(request.auth.uid) in ['owner', 'mod']; }
+    function notBanned() { return !exists(/databases/$(database)/documents/banned/$(request.auth.uid)); }
+
+    // ---- LEVELS: browse approved (= live) maps; publishing needs a VERIFIED email and a username ----
+    // ---- ONLINE 2P ROOMS (v9ai): WebRTC signaling only (offer/answer strings), any signed-in (anonymous ok) user ----
+    match /rooms/{code} {
+      allow get: if request.auth != null;
+      allow create, update: if request.auth != null && request.resource.data.keys().hasOnly(['offer','answer','ts'])
+        && request.resource.data.get('offer','').size() < 12000 && request.resource.data.get('answer','').size() < 12000;
+    }
+
+    match /levels/{id} {
+      allow get, list: if resource.data.status == 'approved'
+                       || (request.auth != null && resource.data.uid == request.auth.uid)
+                       || isMod();
+
+      allow create: if request.auth != null
+        && notBanned()
+        && request.auth.token.email_verified == true
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.username == request.resource.data.author
+        && request.resource.data.keys().hasOnly(['name','author','desc','tags','difficulty','mode','thumb','data','uid','created','status','downloads','reports','remixOf','remixName','remixBy'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'approved'
+        && request.resource.data.downloads == 0
+        && request.resource.data.reports == 0
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60
+        && request.resource.data.author is string && request.resource.data.author.size() <= 60
+        && request.resource.data.desc is string && request.resource.data.desc.size() <= 400
+        && request.resource.data.tags is list && request.resource.data.tags.size() <= 8
+        && request.resource.data.difficulty is int && request.resource.data.difficulty >= 0 && request.resource.data.difficulty <= 5
+        && request.resource.data.mode in ['sp','pvp']
+        // REMIX (optional): id + name + author of the level this one was made from
+        && (!('remixOf' in request.resource.data) || (request.resource.data.remixOf is string && request.resource.data.remixOf.size() <= 40))
+        && (!('remixName' in request.resource.data) || (request.resource.data.remixName is string && request.resource.data.remixName.size() <= 60))
+        && (!('remixBy' in request.resource.data) || (request.resource.data.remixBy is string && request.resource.data.remixBy.size() <= 60))
+        && request.resource.data.thumb is string && request.resource.data.thumb.size() < 60000
+        && request.resource.data.data is string && request.resource.data.data.size() < 900000
+        // RATE LIMIT: one upload per minute. The client commits the level together with users/{uid}.lastLevel = server time.
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('lastLevel', timestamp.date(2000, 1, 1)) + duration.value(60, 's') <= request.time
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.lastLevel == request.time;
+
+      // anyone signed in may add exactly +1 to the download or report counter, nothing else
+      allow update: if request.auth != null && resource.data.status == 'approved' && (
+           (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['downloads'])
+             && request.resource.data.downloads == resource.data.downloads + 1)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reports'])
+             && request.resource.data.reports == resource.data.reports + 1)
+        // rating totals: only together with the caller's own rating doc in the same commit (see ratings below)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rsum','rcount'])
+             && request.auth.token.email_verified == true
+             && resource.data.uid != request.auth.uid
+             && request.resource.data.rcount == resource.data.get('rcount', 0) + (exists(ratingPath(id)) ? 0 : 1)
+             && request.resource.data.rsum == resource.data.get('rsum', 0) + getAfter(ratingPath(id)).data.v - (exists(ratingPath(id)) ? get(ratingPath(id)).data.v : 0)));
+
+      // the author can delete their map; moderators and owners can delete any map
+      allow delete: if request.auth != null && (resource.data.uid == request.auth.uid || isMod());
+    }
+
+    function ratingPath(id) { return /databases/$(database)/documents/levels/$(id)/ratings/$(request.auth.uid); }
+    function levelOk(id) { return get(/databases/$(database)/documents/levels/$(id)).data.status == 'approved'; }
+
+    // ---- RATINGS: one doc per player (doc id = uid), 1-5 stars, verified email only, not on your own map ----
+    match /levels/{id}/ratings/{u} {
+      allow get, list: if levelOk(id);
+      allow create, update: if request.auth != null && request.auth.uid == u
+        && notBanned()
+        && request.auth.token.email_verified == true
+        && levelOk(id)
+        && get(/databases/$(database)/documents/levels/$(id)).data.uid != request.auth.uid
+        && request.resource.data.keys().hasOnly(['v','created'])
+        && request.resource.data.v is int && request.resource.data.v >= 1 && request.resource.data.v <= 5
+        && request.resource.data.created is int;
+      allow delete: if false;
+    }
+
+    // ---- COMMENTS: anyone can read, a verified account with a username can post (max 300 chars), authors and the map owner can delete ----
+    match /levels/{id}/comments/{cid} {
+      allow get, list: if levelOk(id);
+      allow create: if request.auth != null
+        && notBanned()
+        && request.auth.token.email_verified == true
+        && levelOk(id)
+        && request.resource.data.keys().hasOnly(['uid','author','text','created','parent'])
+        // REPLY: 'parent' = id of a top-level comment on the same level (replies cannot be replied to)
+        && (!('parent' in request.resource.data) || (request.resource.data.parent is string
+             && exists(/databases/$(database)/documents/levels/$(id)/comments/$(request.resource.data.parent))
+             && !('parent' in get(/databases/$(database)/documents/levels/$(id)/comments/$(request.resource.data.parent)).data)))
+        && request.resource.data.uid == request.auth.uid
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.username == request.resource.data.author
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 300
+        && request.resource.data.created is int
+        // RATE LIMIT: one comment every 15 seconds (users/{uid}.lastComment is set to server time in the same commit)
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('lastComment', timestamp.date(2000, 1, 1)) + duration.value(15, 's') <= request.time
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.lastComment == request.time;
+      // report: +1 on the counter only together with the caller's own report doc (one report per account)
+      allow update: if request.auth != null && request.auth.token.email_verified == true
+        && resource.data.uid != request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reports'])
+        && request.resource.data.reports == resource.data.get('reports', 0) + 1
+        && !exists(/databases/$(database)/documents/levels/$(id)/comments/$(cid)/reports/$(request.auth.uid))
+        && existsAfter(/databases/$(database)/documents/levels/$(id)/comments/$(cid)/reports/$(request.auth.uid));
+      // like / unlike: the counter moves by exactly 1 together with the caller's own like doc (see likes below)
+      allow update: if request.auth != null && verified() && notBanned()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes'])
+        && ((request.resource.data.likes == resource.data.get('likes', 0) + 1
+              && !exists(likePath(id, cid)) && existsAfter(likePath(id, cid)))
+         || (request.resource.data.likes == resource.data.get('likes', 0) - 1 && request.resource.data.likes >= 0
+              && exists(likePath(id, cid)) && !existsAfter(likePath(id, cid))));
+      allow delete: if request.auth != null && (resource.data.uid == request.auth.uid
+        || get(/databases/$(database)/documents/levels/$(id)).data.uid == request.auth.uid
+        || isMod());
+    }
+
+    function likePath(id, cid) { return /databases/$(database)/documents/levels/$(id)/comments/$(cid)/likes/$(request.auth.uid); }
+    match /levels/{id}/comments/{cid}/likes/{u} {
+      allow get: if request.auth != null && request.auth.uid == u;
+      allow list, update: if false;
+      allow create: if request.auth != null && request.auth.uid == u && verified() && notBanned() && levelOk(id)
+        && request.resource.data.keys().hasOnly(['created']) && request.resource.data.created is int;
+      allow delete: if request.auth != null && request.auth.uid == u;
+    }
+
+    match /levels/{id}/comments/{cid}/reports/{rep} {
+      allow create: if request.auth != null && request.auth.uid == rep && request.auth.token.email_verified == true && levelOk(id)
+        && request.resource.data.keys().hasOnly(['created']) && request.resource.data.created is int;
+      allow read, update, delete: if false;
+    }
+
+    // ---- LEADERBOARD: levels/{id}/times/{uid}. Verified + username, only a FASTER time than your old one (min 0.5 s) ----
+    match /levels/{id}/times/{u} {
+      allow get, list: if levelOk(id);
+      allow create: if request.auth != null && request.auth.uid == u && notBanned() && request.auth.token.email_verified == true && levelOk(id)
+        && request.resource.data.keys().hasOnly(['name','t','created'])
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.username == request.resource.data.name
+        && request.resource.data.t is int && request.resource.data.t >= 500 && request.resource.data.t <= 86400000
+        && request.resource.data.created is int;
+      allow update: if request.auth != null && request.auth.uid == u && notBanned() && request.auth.token.email_verified == true && levelOk(id)
+        && request.resource.data.keys().hasOnly(['name','t','created'])
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.username == request.resource.data.name
+        && request.resource.data.t is int && request.resource.data.t >= 500 && request.resource.data.t < resource.data.t
+        && request.resource.data.created is int;
+      allow delete: if false;
+    }
+
+    // ---- USERNAMES: one document per name (lower case). First come first served, never changed or deleted ----
+    match /usernames/{name} {
+      allow get: if request.auth != null;
+      allow create: if request.auth != null
+        && notBanned()
+        && name.matches('^[a-z0-9_]{3,20}$')
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid;
+      allow update: if false;
+      // the owner (deleting an account) or the name's own holder, in the same commit that renames their profile to something else
+      allow delete: if isOwner()
+        || (request.auth != null && resource.data.uid == request.auth.uid
+            && existsAfter(userPath(request.auth.uid)) && getAfter(userPath(request.auth.uid)).data.username.lower() != name);
+    }
+
+    // ---- ID NUMBERS: meta/counter {n}. Taking a number = counter goes up by exactly 1 in the same commit as users/{uid}.num = new n ----
+    function counterPath() { return /databases/$(database)/documents/meta/counter; }
+    match /meta/counter {
+      allow get: if request.auth != null;
+      allow create: if isOwner() && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == 0;
+      allow update: if request.auth != null && notBanned() && request.resource.data.keys().hasOnly(['n'])
+        && request.resource.data.n == resource.data.n + 1
+        && request.auth.uid != null && (existsAfter(userPath(request.auth.uid)) && getAfter(userPath(request.auth.uid)).data.get('num', 0) == request.resource.data.n
+            || isOwner());
+      allow delete: if false;
+    }
+
+    // ---- SIGN-UP LIMIT: meta/signup.lastSignup = server time of the newest profile. One new profile per 10 seconds for the whole game,
+    //      and it can only be written in the same commit that creates your own profile (so nobody can use it to block sign-ups). ----
+    function signupPath() { return /databases/$(database)/documents/meta/signup; }
+    function signupOk() { return !exists(signupPath()) || get(signupPath()).data.lastSignup + duration.value(10, 's') <= request.time; }
+    match /meta/signup {
+      allow get, list, delete: if false;
+      allow create, update: if request.auth != null && notBanned()
+        && request.resource.data.keys().hasOnly(['lastSignup'])
+        && request.resource.data.lastSignup == request.time
+        && !exists(userPath(request.auth.uid)) && existsAfter(userPath(request.auth.uid))
+        && signupOk();
+    }
+
+    // ---- PROFILES: readable by anyone signed in (no listing); you can only create your own once and edit your bio ----
+    match /users/{u} {
+      allow get: if request.auth != null;
+      allow list: if isMod();   // the staff 'Players' list
+      allow create: if request.auth != null && request.auth.uid == u && notBanned()
+        && request.resource.data.keys().hasOnly(['username','bio','created','num'])
+        && request.resource.data.username is string
+        && request.resource.data.username.matches('^[A-Za-z0-9_]{3,20}$')
+        && get(/databases/$(database)/documents/usernames/$(request.resource.data.username.lower())).data.uid == request.auth.uid
+        && request.resource.data.bio is string && request.resource.data.bio.size() <= 200
+        && request.resource.data.created is int
+        // ID number: optional, but if given it must be exactly the next number of meta/counter, taken in the same commit
+        && (!('num' in request.resource.data) || (request.resource.data.num is int
+             && request.resource.data.num == get(counterPath()).data.n + 1
+             && getAfter(counterPath()).data.n == request.resource.data.num))
+        && signupOk() && getAfter(signupPath()).data.lastSignup == request.time;
+      allow update: if request.auth != null && request.auth.uid == u && notBanned() && (
+           // bio + cooldown stamp in ONE write (current client)
+           (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bio', 'lastBio'])
+             && request.resource.data.bio is string && request.resource.data.bio.size() <= 200
+             && request.resource.data.lastBio == request.time
+             && resource.data.get('lastBio', timestamp.date(2000, 1, 1)) + duration.value(300, 's') <= request.time)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bio'])
+             && request.resource.data.bio is string && request.resource.data.bio.size() <= 200
+             // RATE LIMIT: one bio change per 5 minutes (users/{uid}.lastBio is set to server time in the same commit)
+             && resource.data.get('lastBio', timestamp.date(2000, 1, 1)) + duration.value(300, 's') <= request.time
+             && getAfter(userPath(u)).data.lastBio == request.time)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastBio'])
+             && request.resource.data.lastBio == request.time
+             && resource.data.get('lastBio', timestamp.date(2000, 1, 1)) + duration.value(300, 's') <= request.time)
+        // CHANGE USERNAME: once per 7 days; the new name must be claimed (usernames/{new}.uid == you) in the same commit
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['username'])
+             && request.resource.data.username is string
+             && request.resource.data.username.matches('^[A-Za-z0-9_]{3,20}$')
+             && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.username.lower())).data.uid == request.auth.uid
+             && resource.data.get('lastName', timestamp.date(2000, 1, 1)) + duration.value(604800, 's') <= request.time
+             && getAfter(userPath(u)).data.lastName == request.time)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastName'])
+             && request.resource.data.lastName == request.time
+             && resource.data.get('lastName', timestamp.date(2000, 1, 1)) + duration.value(604800, 's') <= request.time)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pfp'])
+             && request.resource.data.pfp is string && request.resource.data.pfp.size() <= 14000
+             && (request.resource.data.pfp == '' || request.resource.data.pfp.matches('^data:image/jpeg;base64,.*')))
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastLevel'])
+             && request.resource.data.lastLevel == request.time
+             && resource.data.get('lastLevel', timestamp.date(2000, 1, 1)) + duration.value(60, 's') <= request.time)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastComment'])
+             && request.resource.data.lastComment == request.time
+             && resource.data.get('lastComment', timestamp.date(2000, 1, 1)) + duration.value(15, 's') <= request.time));
+      // report someone's profile picture: +1 together with the caller's own report doc (one per account)
+      allow update: if request.auth != null && request.auth.uid != u && request.auth.token.email_verified == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pfpReports'])
+        && request.resource.data.pfpReports == resource.data.get('pfpReports', 0) + 1
+        && !exists(/databases/$(database)/documents/users/$(u)/pfpreports/$(request.auth.uid))
+        && existsAfter(/databases/$(database)/documents/users/$(u)/pfpreports/$(request.auth.uid));
+      // staff: blank someone's picture or bio (moderators only on normal members, owners on anyone but another owner)
+      allow update: if isMod() && request.auth.uid != u
+        && (roleOfDoc(resource.data) == '' || (isOwner() && roleOfDoc(resource.data) != 'owner'))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pfp', 'bio'])
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['pfp']) || request.resource.data.pfp == '')
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['bio']) || request.resource.data.bio == '');
+      // owner: appoint / remove moderators ('' removes). Owners cannot be changed and you cannot change yourself.
+      allow update: if isOwner() && request.auth.uid != u && roleOfDoc(resource.data) != 'owner'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role'])
+        && request.resource.data.role in ['mod', ''];
+      // owner: delete an account's profile (never another owner, never yourself)
+      allow delete: if isOwner() && request.auth.uid != u && roleOfDoc(resource.data) != 'owner';
+    }
+    // (owner, one-time) give an existing account that has no number the next one
+    match /users/{u} {
+      allow update: if isOwner() && !('num' in resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['num'])
+        && request.resource.data.num == get(counterPath()).data.n + 1
+        && getAfter(counterPath()).data.n == request.resource.data.num;
+    }
+    // ---- FOLLOWS: follows/{from}_{to}. Anyone signed in can read (counts, the Following tab); you only create / delete your own ----
+    match /follows/{fid} {
+      allow get, list: if request.auth != null;
+      allow create: if request.auth != null && verified() && notBanned()
+        && request.resource.data.keys().hasOnly(['from','to','created'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string && request.resource.data.to != request.auth.uid
+        && fid == request.auth.uid + '_' + request.resource.data.to
+        && exists(userPath(request.resource.data.to))
+        && request.resource.data.created is int;
+      allow update: if false;
+      allow delete: if request.auth != null && resource.data.from == request.auth.uid;
+    }
+
+    // ---- NOTIFICATIONS: notifications/{to}/items/{nid}. Only the receiver reads / marks read / deletes.
+    //      The sender creates one, and the rules check the thing really happened (the comment / reply / like / follow exists and is theirs). ----
+    function cmtPath(l, c) { return /databases/$(database)/documents/levels/$(l)/comments/$(c); }
+    match /notifications/{to}/items/{nid} {
+      allow get, list: if request.auth != null && request.auth.uid == to;
+      allow update: if request.auth != null && request.auth.uid == to
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']) && request.resource.data.read is bool;
+      allow delete: if request.auth != null && request.auth.uid == to;
+      allow create: if request.auth != null && verified() && notBanned() && request.auth.uid != to
+        && request.resource.data.keys().hasOnly(['type','from','name','level','cid','lname','text','created'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.name == get(userPath(request.auth.uid)).data.username
+        && request.resource.data.created is int
+        && (!('text' in request.resource.data) || (request.resource.data.text is string && request.resource.data.text.size() <= 80))
+        && (!('lname' in request.resource.data) || (request.resource.data.lname is string && request.resource.data.lname.size() <= 60))
+        && (
+             (request.resource.data.type == 'follow' && nid == 'f_' + request.auth.uid
+                && exists(/databases/$(database)/documents/follows/$(request.auth.uid + '_' + to)))
+          || (request.resource.data.type == 'comment' && nid == 'c_' + request.resource.data.cid
+                && get(cmtPath(request.resource.data.level, request.resource.data.cid)).data.uid == request.auth.uid
+                && get(/databases/$(database)/documents/levels/$(request.resource.data.level)).data.uid == to)
+          || (request.resource.data.type == 'reply' && nid == 'r_' + request.resource.data.cid
+                && get(cmtPath(request.resource.data.level, request.resource.data.cid)).data.uid == request.auth.uid
+                && get(cmtPath(request.resource.data.level, get(cmtPath(request.resource.data.level, request.resource.data.cid)).data.parent)).data.uid == to)
+          || (request.resource.data.type == 'like' && nid == 'l_' + request.resource.data.cid + '_' + request.auth.uid
+                && exists(/databases/$(database)/documents/levels/$(request.resource.data.level)/comments/$(request.resource.data.cid)/likes/$(request.auth.uid))
+                && get(cmtPath(request.resource.data.level, request.resource.data.cid)).data.uid == to)
+        );
+    }
+
+    // ---- BANS: banned/{uid}. Any signed-in user may read one (so the app can show it); only staff write.
+    //      Moderators can ban normal members; owners can ban anyone except an owner. Nobody can ban themselves. ----
+    match /banned/{u} {
+      allow get: if request.auth != null;
+      allow list: if false;
+      allow create, update: if isMod() && request.auth.uid != u
+        && request.resource.data.keys().hasOnly(['created', 'by', 'reason'])
+        && request.resource.data.created is int
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.get('reason', '') is string && request.resource.data.get('reason', '').size() <= 200
+        && (isOwner() ? roleOfUser(u) != 'owner' : roleOfUser(u) == '');
+      allow delete: if isMod();
+    }
+
+    match /users/{u}/pfpreports/{rep} {
+      allow create: if request.auth != null && request.auth.uid == rep && request.auth.token.email_verified == true
+        && request.resource.data.keys().hasOnly(['created']) && request.resource.data.created is int;
+      allow read, update, delete: if false;
+    }
+  }
+}

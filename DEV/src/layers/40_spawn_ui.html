@@ -1,0 +1,149 @@
+<style id="spwcss">
+/* ===== Spawn Trigger: object list + picker (replaces the long dropdown) ===== */
+.spw-head{display:flex;align-items:center;gap:8px;margin:12px 0 8px}
+.spw-head b{flex:1;font:400 13px RHText,"Arial Black",sans-serif;letter-spacing:.4px;color:#fff}
+.spw-head button,.spw-empty button,.spw-item button,.spw-pick button{font:400 12px RHText,"Arial Black",sans-serif;cursor:pointer}
+#right .spw-add{height:34px;padding:0 14px;border-radius:9px;border:2px solid var(--k-ink,#1c1c1e);background:#f08a1c;color:#2a1400;box-shadow:0 3px 0 var(--k-ink,#1c1c1e)}
+#right .spw-add:hover{background:#ffa13f}
+.spw-empty{border:2px dashed #5d5d66;border-radius:10px;padding:16px 12px;text-align:center;color:#b9b9bd;font-size:12px;line-height:1.4}
+.spw-item{background:#34343a;border:2px solid #1c1c1e;border-radius:10px;margin-bottom:8px;overflow:hidden}
+.spw-item.open{border-color:#f08a1c}
+.spw-top{display:flex;align-items:center;gap:9px;padding:7px 8px;cursor:pointer}
+.spw-top:hover{background:#3d3d44}
+.spw-th{width:42px;height:42px;flex:none;border-radius:7px;background:#26262b;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.spw-th img{max-width:100%;max-height:100%;object-fit:contain;image-rendering:auto}
+.spw-nm{flex:1;min-width:0}
+.spw-nm b{display:block;font:400 13px RHText,"Arial Black",sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spw-nm small{display:block;color:#b9b9bd;font-size:11px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spw-ic{height:28px;min-width:28px;padding:0 6px;border-radius:7px;border:2px solid #1c1c1e;background:#55555b;color:#fff}
+.spw-ic:hover{background:#66666d}.spw-ic.del:hover{background:#c0392b}
+.spw-body{display:none;padding:4px 10px 12px;border-top:2px solid #1c1c1e;background:#2f2f34}
+.spw-item.open .spw-body{display:block}
+.spw-sec{margin:12px 0 6px;font:400 11px RHText,"Arial Black",sans-serif;letter-spacing:1px;color:#f08a1c;text-transform:uppercase}
+.spw-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.spw-grid label.f{display:flex;flex-direction:column;gap:3px;font-size:11px;color:#b9b9bd;min-width:0}
+.spw-grid input[type=number]{width:100%;box-sizing:border-box;min-width:0}
+.spw-grid select{width:100%;box-sizing:border-box;height:32px;border-radius:8px;border:2px solid #1c1c1e;background:#55555b;color:#fff;padding:0 8px;font-size:12px}
+.spw-grid .wide{grid-column:1/3}
+.spw-tg{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:8px;background:#38383e;cursor:pointer;font-size:12px;color:#fff;user-select:none}
+.spw-tg:hover{background:#43434a}
+.spw-tg input{margin:0}
+.spw-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px}
+.spw-seg button{height:30px;border-radius:7px;border:2px solid #1c1c1e;background:#55555b;color:#fff;padding:0 4px}
+.spw-seg button.on{background:#f08a1c;color:#2a1400}
+.spw-rng{display:flex;gap:8px;align-items:center}.spw-rng input[type=range]{flex:1;min-width:0}.spw-rng input[type=number]{width:64px!important;flex:none}
+.spw-hint{font-size:11px;color:#a5a5ab;margin:6px 0 0;line-height:1.35}
+.spw-spot{width:100%;height:32px;border-radius:8px;border:2px solid #1c1c1e;background:#55555b;color:#fff}
+.spw-spot.on{background:#f08a1c;color:#2a1400}
+/* picker window */
+.spw-pick{position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:18px}
+.spw-pick>div{width:min(760px,100%);max-height:min(640px,100%);display:flex;flex-direction:column;background:#404040;border:3px solid #1c1c1e;border-radius:14px;box-shadow:0 10px 40px #000a;overflow:hidden}
+.spw-ph{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#2b2b2f;border-bottom:3px solid #1c1c1e}
+.spw-ph b{font:400 16px RHText,"Arial Black",sans-serif;color:#fff;letter-spacing:.5px;white-space:nowrap}
+.spw-ph input{flex:1;min-width:0;height:36px;border-radius:9px;border:2px solid #1c1c1e;background:#333336;color:#fff;padding:0 12px;font-size:14px}
+.spw-ph button{height:36px;min-width:36px;border-radius:9px;border:2px solid #1c1c1e;background:#55555b;color:#fff}
+.spw-ph button:hover{background:#c0392b}
+.spw-cats{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px 4px}
+.spw-cats button{height:28px;padding:0 11px;border-radius:14px;border:2px solid #1c1c1e;background:#55555b;color:#fff}
+.spw-cats button.on{background:#f08a1c;color:#2a1400}
+.spw-cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px;padding:10px 14px 16px;overflow:auto;min-height:120px}
+.spw-cell{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px;border-radius:10px;border:2px solid #1c1c1e;background:#34343a;color:#fff;cursor:pointer;min-width:0}
+.spw-cell:hover{background:#44444c;border-color:#f08a1c}
+.spw-cell i{width:76px;height:62px;display:flex;align-items:center;justify-content:center;background:#26262b;border-radius:7px;overflow:hidden}
+.spw-cell i img{max-width:100%;max-height:100%;object-fit:contain}
+.spw-cell span{font-size:11px;line-height:1.15;text-align:center;word-break:break-word}
+.spw-none{grid-column:1/-1;text-align:center;color:#b9b9bd;padding:26px 0;font-size:13px}
+</style>
+<script>
+// ---- Spawn Trigger UI v4x: a real list of the objects it spawns (picture, name, summary) with a full property form per object,
+//      and a picker window (search + categories + pictures) instead of the long dropdown. Data format is unchanged
+//      (p.spw = [{id, x, y, rot, scale, flip, an, wx, wy, op, nc, ng, z, spd, st, links, end, sw, bot}]), so maps and the importer need no change. ----
+{
+const OPEN=new WeakMap();  window.__spwOpen=p=>OPEN.get(p);window.__spwSetOpen=(p,i)=>OPEN.set(p,i);                                   // spawn block -> index of the entry whose form is open
+const thumbOf=e=>{try{if(e.bot){const n=NPC_DATA.find(d=>d.type==='Stickman.Bot')||NPC_DATA[0];return n&&n.img}const c=look(e);const s=c&&(c.prev||c.img);return typeof s==='string'?s:''}catch(_){return''}};
+const nameOf=e=>e.bot?'Bot':label(e.id);
+const num=(v,d)=>{v=parseFloat(v);return isFinite(v)?v:d};
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const f2=v=>+(+v).toFixed(2);
+const isAn=e=>e.an===false?false:!!(e.an||STATIC_P.has(e.id));
+const spec=e=>{const ps=[];ps.push('x '+f2(e.x)+'  y '+f2(e.y));if(e.bot){if(e.flip)ps.push('faces left');if(e.tnt)ps.push('holds TNT');else if(e.hw){const g=GW.find(a=>a[0]===e.hw);if(g)ps.push('holds '+g[1])}}else{
+  if(e.rot)ps.push(f2(e.rot)+'°');if((e.scale||1)!==1)ps.push('size ×'+f2(e.scale));if(e.wx&&e.wx!==1||e.wy&&e.wy!==1)ps.push('w×'+f2(e.wx||1)+' h×'+f2(e.wy||1));
+  ps.push(isAn(e)?'anchored':'physics');if(e.nc)ps.push('no collide');if(e.ng)ps.push('no grab');if(e.op>=0&&e.op<1)ps.push(Math.round(e.op*100)+'% opacity')}
+ return ps.join(' · ')};
+
+function pickList(){const L=[{id:'Stickman.Bot',bot:true,name:'Bot',cat:'Bots'}];
+ CATALOG.filter(c=>!HIDE.has(c.id)&&!c.isNpc&&!/^Block\.(Touch|Move|Resize|Spawn|Win)$/.test(c.id)).forEach(c=>L.push({id:c.id,name:label(c.id),cat:baseOf(c),img:c.prev||c.img}));
+ return L}
+
+function openPicker(p){const old=document.querySelector('.spw-pick');if(old)old.remove();
+ const all=pickList(),cats=['All',...[...new Set(all.map(o=>o.cat))].sort((a,b)=>a==='Bots'?-1:b==='Bots'?1:label(a).localeCompare(label(b)))];
+ let cat='All',q='';
+ const w=document.createElement('div');w.className='spw-pick';
+ w.innerHTML='<div role="dialog" aria-label="Add object"><div class="spw-ph"><b>Add object to spawn</b><input type="search" placeholder="Search objects…" aria-label="Search"><button type="button" class="x" title="Close (Esc)">✕</button></div><div class="spw-cells"></div></div>';
+ document.body.appendChild(w);
+ const inp=w.querySelector('input'),cells=w.querySelector('.spw-cells');
+ const close=()=>{w.remove();document.removeEventListener('keydown',onKey,true)};
+ const onKey=e=>{if(e.key==='Escape'){e.stopPropagation();e.preventDefault();close()}};document.addEventListener('keydown',onKey,true);
+ w.onmousedown=e=>{if(e.target===w)close()};w.querySelector('.x').onclick=close;
+ const draw=()=>{
+  const s=q.trim().toLowerCase(),L=all.filter(o=>(!s||o.name.toLowerCase().includes(s)||o.id.toLowerCase().includes(s)));
+  cells.innerHTML=L.length?L.map(o=>'<button type="button" class="spw-cell" data-id="'+esc(o.id)+'"><i>'+(o.bot?(thumbOf({bot:true})?'<img alt="" src="'+thumbOf({bot:true})+'">':'🧍'):(typeof o.img==='string'&&o.img?'<img alt="" src="'+o.img+'">':''))+'</i><span>'+esc(o.name)+'</span></button>').join(''):'<div class="spw-none">Nothing matches “'+esc(q)+'”.</div>';
+  cells.querySelectorAll('.spw-cell').forEach(b=>b.onclick=()=>{const o=all.find(x=>x.id===b.dataset.id);close();
+   act(()=>{const e={...(o.bot?{id:'Stickman.Bot',bot:true}:spwDefaults(o.id)),x:sn(p.x),y:sn(p.y+1.5)};p.spw=[...(p.spw||[]),e];OPEN.set(p,p.spw.length-1)})})};
+ inp.oninput=()=>{q=inp.value;draw()};draw();setTimeout(()=>inp.focus(),30)}
+
+spwBuild=function(d,p){const box=d.querySelector('#spwbox');if(!box)return;
+ const list=p.spw||[];let open=OPEN.get(p);if(open==null||open>=list.length)open=-1;
+ const spotOn=i=>window.__spot&&window.__spot.p===p&&window.__spot.i===i;
+ const tg=(k,t,on,i)=>'<label class="spw-tg"><span>'+t+'</span><input type="checkbox" data-f="'+k+'" data-i="'+i+'" '+(on?'checked':'')+'></label>';
+ const nf=(k,t,v,i,ex)=>'<label class="f">'+t+'<input type="number" data-f="'+k+'" data-i="'+i+'" value="'+v+'" '+(ex||'')+'></label>';
+ const form=(e,i)=>{let h='';
+  h+='<div class="spw-sec">Position</div><div class="spw-grid">'+nf('x','X',f2(e.x),i,'step="0.1"')+nf('y','Y',f2(e.y),i,'step="0.1"')+'<div class="wide"><button type="button" class="spw-spot'+(spotOn(i)?' on':'')+'" data-spot="'+i+'">'+(spotOn(i)?'Click the map…':'Pick spot on the map')+'</button></div></div>';
+  if(e.bot){const hv=e.tnt?'tnt':e.hw?'g:'+e.hw:'';h+='<div class="spw-sec">Bot</div><div class="spw-grid"><div class="wide">'+tg('flip','Face left',!!e.flip,i)+'</div>'
+   +'<label class="f wide">Holds<select data-hold="'+i+'"><option value="">Nothing</option><option value="tnt"'+(hv==='tnt'?' selected':'')+'>TNT barrel</option>'+GW.map(([v,nm])=>'<option value="g:'+v+'"'+(hv==='g:'+v?' selected':'')+'>'+nm+'</option>').join('')+'</select></label></div>'
+   +'<p class="spw-hint">Game weapons are really wielded by the bot (same as level bots). TNT barrel: the bot appears holding one. Grabbing and name are not available for spawned bots.</p>';return h}
+  const mot=hasMotion(e.id),pth=pathOf(e.id)||null,chain=e.id==='Chain.Custom'||e.id==='Rope.Platform';
+  h+='<div class="spw-sec">Shape</div><div class="spw-grid">'+nf('rot','Rotation °',f2(e.rot||0),i,'step="5"')+nf('scale','Scale',f2(e.scale||1),i,'step="0.1" min="0.1" max="20"')+nf('wx','Width ×',f2(e.wx||1),i,'step="0.1" min="0.1" max="20"')+nf('wy','Height ×',f2(e.wy||1),i,'step="0.1" min="0.1" max="20"')+'<div class="wide">'+tg('flip','Flip horizontally',!!e.flip,i)+'</div></div>';
+  h+='<div class="spw-sec">Physics</div><div class="spw-grid"><div class="wide">'+tg('an','Anchored (never falls, cannot be pushed)',isAn(e),i)+'</div><div class="wide">'+tg('col','Can collide',!e.nc,i)+'</div>'+(e.id!=='Block.Kill'?'<div class="wide">'+tg('grab','Can be grabbed',!e.ng,i)+'</div>':'')+'</div>';
+  const op=Math.round((e.op>=0&&e.op<1?e.op:1)*100);
+  h+='<div class="spw-sec">Look</div><div class="spw-grid"><label class="f wide">Opacity %<span class="spw-rng"><input type="range" min="0" max="100" step="5" data-f="op" data-i="'+i+'" value="'+op+'"><input type="number" min="0" max="100" step="5" data-f="op" data-i="'+i+'" value="'+op+'"></span></label>'+nf('z','Layer (front / back)',e.z||0,i,'step="1" min="-150" max="150"')+'</div>';
+  if(chain){h+='<div class="spw-sec">'+(e.id==='Rope.Platform'?'Rope':'Chain')+'</div><div class="spw-grid"><div class="wide"><div class="spw-seg" data-seg="links" data-i="'+i+'">'+[[2,'S'],[4,'M'],[6,'L'],[8,'XL'],[12,'XXL']].map(([k,t])=>'<button type="button" data-v="'+k+'" class="'+((e.links||(e.id==='Chain.Custom'?6:13))===k?'on':'')+'" title="'+k+' links">'+t+'</button>').join('')+'</div></div>'
+   +'<div class="wide"><div class="spw-seg" data-seg="end" data-i="'+i+'" style="grid-auto-flow:row;grid-template-columns:repeat(3,1fr)">'+[['none','Nothing'],['ring','Ring'],['ball','Ball'],['barrel','Barrel'],['spikes','Spikes'],['spikes2','Side spikes'],['bag','Punch bag']].filter(([k])=>e.id==='Chain.Custom'||k!=='ring'&&k!=='none').map(([k,t])=>'<button type="button" data-v="'+k+'" class="'+((e.end||(e.id==='Chain.Custom'?'ball':'none'))===k?'on':'')+'">'+t+'</button>').join('')+'</div></div>'
+   +(e.id==='Rope.Platform'?nf('sw','Sway °',e.sw!=null?e.sw:75,i,'step="5" min="0" max="180"'):'')+'</div>'}
+  if(mot){const sp=num(e.spd,1);h+='<div class="spw-sec">Movement</div><div class="spw-grid"><label class="f wide">Speed (1 = normal)<span class="spw-rng"><input type="range" min=".1" max="5" step=".1" data-f="spd" data-i="'+i+'" value="'+sp+'"><input type="number" min=".1" max="10" step=".1" data-f="spd" data-i="'+i+'" value="'+sp+'"></span></label>'+(pth?'<div class="wide">'+tg('st','Starts at the far end (B)',!!e.st,i)+'</div>':'')+'</div>'}
+  return h};
+ let h='<div class="spw-head"><b>Spawned objects'+(list.length?' ('+list.length+')':'')+'</b><button type="button" class="spw-add" id="spwNew">＋ Add object</button></div>';
+ if(!list.length)h+='<div class="spw-empty">Nothing to spawn yet.<br>Press <b>Add object</b> and pick what appears when this block is touched.</div>';
+ list.forEach((e,i)=>{const th=thumbOf(e);
+  h+='<div class="spw-item'+(i===open?' open':'')+'"><div class="spw-top" data-open="'+i+'" role="button" tabindex="0"><div class="spw-th">'+(th?'<img alt="" src="'+th+'">':'🧍')+'</div><div class="spw-nm"><b>'+esc(nameOf(e))+'</b><small>'+esc(spec(e))+'</small></div>'
+   +'<button type="button" class="spw-ic" data-dup="'+i+'" title="Duplicate">⧉</button><button type="button" class="spw-ic del" data-del="'+i+'" title="Remove">✕</button><span class="spw-ic" style="border:0;background:none;pointer-events:none">'+(i===open?'▴':'▾')+'</span></div>'
+   +'<div class="spw-body">'+(i===open?form(e,i):'')+'</div></div>'});
+ box.innerHTML=h;
+ const set=(i,o)=>act(()=>{p.spw=(p.spw||[]).map((e,j)=>{if(j!==i)return e;const n={...e,...o};for(const k in o)if(o[k]===undefined)delete n[k];return n})});
+ box.querySelector('#spwNew').onclick=()=>openPicker(p);
+ box.querySelectorAll('[data-open]').forEach(n=>{const go=()=>{const i=+n.dataset.open;if(window.__spot&&window.__spot.p===p&&window.__spot.i!==i)window.__spot=null;OPEN.set(p,open===i?-1:i);panel()};
+  n.onclick=ev=>{if(ev.target.closest('[data-dup],[data-del]'))return;go()};n.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go()}}});
+ box.querySelectorAll('[data-del]').forEach(n=>n.onclick=ev=>{ev.stopPropagation();const i=+n.dataset.del;act(()=>{p.spw=(p.spw||[]).filter((e,j)=>j!==i);if(open>=0)OPEN.set(p,open===i?-1:open>i?open-1:open)})});
+ box.querySelectorAll('[data-dup]').forEach(n=>n.onclick=ev=>{ev.stopPropagation();const i=+n.dataset.dup;act(()=>{const a=(p.spw||[]).slice(),c={...a[i],x:sn(a[i].x+1),y:a[i].y};a.splice(i+1,0,c);p.spw=a;OPEN.set(p,i+1)})});
+ box.querySelectorAll('[data-spot]').forEach(n=>n.onclick=()=>{const i=+n.dataset.spot;if(spotOn(i)){window.__spot=null;panel();draw();return}window.__tg=null;window.__spot={p,i};toast('Click the map where it should appear',1);panel();draw()});
+ box.querySelectorAll('select[data-hold]').forEach(n=>n.onchange=()=>{const v=n.value;set(+n.dataset.hold,{hw:/^g:/.test(v)?+v.slice(2):undefined,tnt:v==='tnt'?1:undefined})});
+ box.querySelectorAll('[data-seg]').forEach(s=>s.querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+s.dataset.i,k=s.dataset.seg;set(i,{[k]:k==='links'?+b.dataset.v:b.dataset.v})}));
+ box.querySelectorAll('input[data-f]').forEach(n=>{const i=+n.dataset.i,k=n.dataset.f;
+  n.onchange=()=>{const t=n.type==='checkbox',v=n.value;
+   if(k==='x'||k==='y')return set(i,{[k]:num(v,0)});
+   if(k==='rot')return set(i,{rot:num(v,0)});
+   if(k==='scale')return set(i,{scale:clamp(num(v,1),.1,20)});
+   if(k==='wx'||k==='wy'){const x=clamp(num(v,1),.1,20);return set(i,{[k]:x===1?undefined:+x.toFixed(3)})}
+   if(k==='flip')return set(i,{flip:n.checked?true:false});
+   if(k==='an')return set(i,{an:n.checked});
+   if(k==='col')return set(i,{nc:n.checked?undefined:true});
+   if(k==='grab')return set(i,{ng:n.checked?undefined:true});
+   if(k==='op'){const x=clamp(num(v,100),0,100)/100;return set(i,{op:x>=1?undefined:+x.toFixed(2)})}
+   if(k==='z'){const x=Math.round(clamp(num(v,0),-150,150));return set(i,{z:x?x:undefined})}
+   if(k==='spd'){const x=clamp(num(v,1),.1,10);return set(i,{spd:x===1?undefined:+x.toFixed(2)})}
+   if(k==='st')return set(i,{st:n.checked?1:undefined});
+   if(k==='sw')return set(i,{sw:clamp(num(v,75),0,180)})};
+  if(n.type==='range')n.oninput=()=>{const t=n.nextElementSibling;if(t)t.value=n.value}});
+};
+}
+</script>

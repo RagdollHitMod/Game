@@ -1,0 +1,117 @@
+<style id="tools50css">
+.dupo{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.dupo label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:#b9b9bd;min-width:0}
+.dupo input{width:100%;box-sizing:border-box;min-width:0}
+.dupo button{grid-column:1/4;height:34px;border-radius:9px;border:2px solid #1c1c1e;background:#f08a1c;color:#2a1400;box-shadow:0 3px 0 #1c1c1e;font:400 12px RHText,"Arial Black",sans-serif;cursor:pointer}
+.dupo button:hover{background:#ffa13f}
+.nt50{width:100%;box-sizing:border-box;min-height:64px;resize:vertical;border-radius:8px;border:2px solid #1c1c1e;background:#333336;color:#fff;padding:8px;font:13px/1.35 system-ui,sans-serif}
+</style>
+<script>
+// ---- v4y tools: spawn dots on the map (drag / snap / rotate), trigger link view, notes, duplicate with offset,
+//      layer badges, and "rotate / flip while dragging" fix ----
+{
+const LS=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(_){return d}};
+const SS=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
+const STATE={links:LS('rh_linkview','0')==='1',notes:LS('rh_notes','1')==='1'};
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+
+// ===== A) rotate / flip while a drag is running: the drag restarts from the new pose (it kept the old origin, size box and snap targets) =====
+const rebase=()=>{const d=drag;if(!d||d.t!=='move'||!d.items||!sel.length)return;const w=lastW||[d.ox,d.oy];
+ d.items=sel.map(o=>[o,o.x,o.y]);d.ox=w[0];d.oy=w[1];d.hit=null;d.bb=bounds(sel);d.targets=mkTargets();
+ if(d.sps)d.sps=spx.map(k=>[k,...M().spawns[k]]);
+ if(d.dir)d.dir=(opt.local&&sel.length==1&&!isNpc(sel[0]))?moveDirs()[d.axis]:null};
+// while dragging, rotate / flip keeps the exact spot you grabbed under the cursor (the object turns around it, not around its centre)
+for(const n of ['rotateSel','flipSel']){const f0=window[n];if(typeof f0!=='function')continue;window[n]=function(...a){
+ const live=drag&&drag.t==='move'&&drag.items&&sel.length&&lastW,an=live?drag.items[0]:null,g=live?[drag.ox+(an[0].x-an[1]),drag.oy+(an[0].y-an[2])]:null,cur=live?lastW.slice():null,pv=live?pivot():null;const r=f0.apply(this,a);
+ try{if(live){let g2;if(n==='rotateSel'){const t=a[0]*Math.PI/180,co=Math.cos(t),si=Math.sin(t),dx=g[0]-pv[0],dy=g[1]-pv[1];g2=[pv[0]+dx*co-dy*si,pv[1]+dx*si+dy*co]}
+   else g2=a[0]?[g[0],2*pv[1]-g[1]]:[2*pv[0]-g[0],g[1]];
+   const sx=cur[0]-g2[0],sy=cur[1]-g2[1];for(const o of sel){o.x=r3(o.x+sx);o.y=r3(o.y+sy)}draw()}
+  rebase()}catch(e){console.warn(e)}return r}}
+
+// ===== B) spawn dots + link view =====
+const KC={rm:'#ff5a5a',mv:'#4ade80',rs:'#a77bff',sb:'#f08a1c'},KN={rm:'Remove',mv:'Move',rs:'Resize',sb:'Spawn'};
+const kindOf=p=>p.rs?'rs':p.mv?'mv':p.sb?'sb':'rm';
+const isTrig=p=>p&&!isNpc(p)&&p.id==='Block.Touch';
+const selSpawn=()=>sel.length===1&&isTrig(sel[0])&&sel[0].sb?sel[0]:null;
+const rotHandle=e=>{const[sx,sy]=toS(+e.x,+e.y),a=((+e.rot||0)+90)*Math.PI/180;return[sx+34*Math.cos(a),sy-34*Math.sin(a)]};
+const targetsOf=p=>[...(p.tg||[]),...(p.sp||[])].map(k=>M().pieces.find(q=>q.gk===k&&q!==p)).filter(Boolean);
+function arrow(c,x1,y1,x2,y2){const a=Math.atan2(y2-y1,x2-x1),h=9;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();
+ c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-h*Math.cos(a-.4),y2-h*Math.sin(a-.4));c.lineTo(x2-h*Math.cos(a+.4),y2-h*Math.sin(a+.4));c.closePath();c.fill()}
+function drawDots(c,p,openI,full){const[px,py]=toS(p.x,p.y);(p.spw||[]).forEach((e,i)=>{const[x,y]=toS(+e.x,+e.y),isO=full&&i===openI;
+  c.save();c.setLineDash([4,5]);c.strokeStyle='#f08a1caa';c.fillStyle='#f08a1caa';c.lineWidth=1.5;c.beginPath();c.moveTo(px,py);c.lineTo(x,y);c.stroke();c.restore();
+  if(isO&&!e.bot){const[hx,hy]=rotHandle(e);c.save();c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.lineTo(hx,hy);c.stroke();
+   c.fillStyle='#fff';c.strokeStyle='#f08a1c';c.lineWidth=3;c.beginPath();c.arc(hx,hy,6.5,0,7);c.fill();c.stroke();c.restore()}
+  c.save();c.fillStyle='#f08a1c';c.strokeStyle=isO?'#fff':'#1c1c1e';c.lineWidth=isO?3:2;c.beginPath();c.arc(x,y,isO?8:6.5,0,7);c.fill();c.stroke();
+  if(full){c.font='700 11px system-ui,sans-serif';c.textAlign='left';c.lineWidth=3;c.strokeStyle='#1c1c1e';c.fillStyle='#fff';c.strokeText(i+1,x+11,y-8);c.fillText(i+1,x+11,y-8)}c.restore()})}
+function overlay(){const m=M(),c=ctx;if(!m||!c)return;
+ if(STATE.links){c.save();c.lineWidth=2.5;c.lineCap='round';
+  for(const p of m.pieces){if(!isTrig(p))continue;const k=kindOf(p),col=KC[k],[x,y]=toS(p.x,p.y),ts=targetsOf(p),n=ts.length+(k==='sb'?(p.spw||[]).length:0);
+   c.strokeStyle=c.fillStyle=col;
+   for(const t of ts){const[tx,ty]=toS(t.x,t.y),a=Math.atan2(ty-y,tx-x),r=Math.hypot(tx-x,ty-y);if(r<14)continue;
+    c.setLineDash(k==='rm'?[7,4]:[]);arrow(c,x+Math.cos(a)*10,y+Math.sin(a)*10,tx-Math.cos(a)*6,ty-Math.sin(a)*6);c.setLineDash([])}
+   if(k==='sb')drawDots(c,p,-1,false);
+   const lbl=KN[k]+(n?' ('+n+')':'  ! no targets'),bx=x,by=y-26;c.font='700 11px system-ui,sans-serif';const w=c.measureText(lbl).width+12;
+   c.fillStyle=n?col:'#ff3b3b';c.strokeStyle='#1c1c1e';c.lineWidth=2;const rx=bx-w/2,ry=by-9;c.beginPath();c.roundRect?c.roundRect(rx,ry,w,18,6):c.rect(rx,ry,w,18);c.fill();c.stroke();
+   c.fillStyle=n?'#1c1c1e':'#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(lbl,bx,by+.5);c.textAlign='left';c.textBaseline='alphabetic';c.lineWidth=2.5}
+  c.restore()}
+ const sp=selSpawn();if(sp)drawDots(c,sp,window.__spwOpen?window.__spwOpen(sp):-1,true);
+ if(STATE.notes){c.save();c.font='600 11px system-ui,sans-serif';c.textBaseline='middle';
+  for(const o of [...m.pieces,...(m.npcs||[])]){if(!o.note)continue;let b;try{b=bounds([o])}catch(_){continue}const[sx,sy]=toS((b.x0+b.x1)/2,b.y1);
+   const t=String(o.note).split('\n')[0],s=t.length>28?t.slice(0,27)+'…':t,w=c.measureText(s).width+14,x=sx-w/2,y=sy-30;
+   c.fillStyle='#ffe27a';c.strokeStyle='#1c1c1e';c.lineWidth=2;c.beginPath();c.roundRect?c.roundRect(x,y,w,18,5):c.rect(x,y,w,18);c.fill();c.stroke();
+   c.beginPath();c.moveTo(sx-4,y+18);c.lineTo(sx,y+24);c.lineTo(sx+4,y+18);c.fill();c.fillStyle='#2a1a00';c.fillText(s,x+7,y+9.5)}
+  c.restore()}}
+const dr0=draw;draw=function(...a){const r=dr0.apply(this,a);try{overlay()}catch(e){console.warn('overlay',e)}return r};
+
+// drag a dot / its rotate handle
+let SD=null;
+cv.addEventListener('pointerdown',e=>{if(e.button!==0||window.__spot||window.__tg||drag)return;const p=selSpawn();if(!p||!(p.spw||[]).length)return;
+ const[sx,sy]=cvPt(e.clientX,e.clientY),open=window.__spwOpen?window.__spwOpen(p):-1;let hit=null;
+ const oe=(p.spw||[])[open];if(oe&&!oe.bot){const[hx,hy]=rotHandle(oe);if(Math.hypot(sx-hx,sy-hy)<=11)hit={i:open,mode:'rot'}}
+ if(!hit){let best=12;(p.spw||[]).forEach((en,i)=>{const[x,y]=toS(+en.x,+en.y),d=Math.hypot(sx-x,sy-y);if(d<=best){best=d;hit={i,mode:'move'}}})}
+ if(!hit)return;
+ e.preventDefault();e.stopImmediatePropagation();const[wx,wy]=toW(sx,sy),en=p.spw[hit.i];
+ SD={p,...hit,b:begin(),ox:wx,oy:wy,x0:+en.x,y0:+en.y,ch:false};
+ if(open!==hit.i&&window.__spwSetOpen){window.__spwSetOpen(p,hit.i);panel()}
+ try{cv.setPointerCapture(e.pointerId)}catch(_){}draw()},true);
+const setEntry=(p,i,o)=>{p.spw=p.spw.map((e,j)=>j===i?{...e,...o}:e)};
+addEventListener('pointermove',e=>{if(!SD)return;e.stopImmediatePropagation();const[wx,wy]=toW(...cvPt(e.clientX,e.clientY)),{p,i}=SD;
+ if(SD.mode==='move'){const dx=wx-SD.ox,dy=wy-SD.oy;if(!SD.ch&&Math.hypot(dx,dy)*view.z<3)return;SD.ch=true;
+  const x=SD.x0+dx,y=SD.y0+dy;setEntry(p,i,e.altKey?{x:r3(x),y:r3(y)}:{x:sn(x),y:sn(y)})}
+ else{const en=p.spw[i];let a=Math.atan2(wy-en.y,wx-en.x)*180/Math.PI-90;const st=e.altKey?0:e.shiftKey?90:(opt.rotStep||15);
+  if(st>0)a=Math.round(a/st)*st;else a=Math.round(a*10)/10;a=nrm(a);if(a!==(+en.rot||0)){SD.ch=true;setEntry(p,i,{rot:a})}}
+ draw()},true);
+addEventListener('pointerup',e=>{if(!SD)return;const s=SD;SD=null;try{cv.releasePointerCapture(e.pointerId)}catch(_){}
+ if(s.ch){commit(s.b);dirty=true}refresh()},true);
+
+// ===== trigger link view button =====
+const syncLV=()=>{const b=document.getElementById('bLinks');if(b)b.classList.toggle('on',STATE.links)};
+const toggleLV=()=>{STATE.links=!STATE.links;SS('rh_linkview',STATE.links?'1':'0');syncLV();draw();RH.toast('Trigger links '+(STATE.links?'shown: Remove = red, Move = green, Resize = purple, Spawn = orange':'hidden'))};
+RH.toolbar({id:'bLinks',group:'view',tip:'Trigger links',keys:'Shift L',desc:'Shows every trigger with arrows to the objects it affects (and dots for what it spawns). A red "no targets" label means a trigger that does nothing yet.',
+ icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="19" r="2.5"/><path d="M7.5 6h9M6.3 8.2l4.4 8.6M17.7 8.2l-4.4 8.6"/></svg>',run:toggleLV});
+RH.key('shift+l','Show / hide trigger links',toggleLV);
+setTimeout(syncLV,300);setTimeout(syncLV,1500);
+
+// ===== C) notes =====
+RH.card({id:'notes',tab:'object',title:'Notes',order:70,when:()=>sel.length>0,render:()=>{const v=[...new Set(sel.map(o=>o.note||''))],d=document.createElement('div');
+ d.innerHTML='<textarea class="nt50" maxlength="400" placeholder="'+(v.length>1?'Mixed notes - type to replace them all':'Write a note for yourself (shown on the map, never in the game)')+'"></textarea>';
+ const t=d.firstChild;t.value=v.length===1?v[0]:'';t.onkeydown=e=>e.stopPropagation();
+ t.onchange=()=>{const x=t.value.trim();act(()=>sel.forEach(o=>{if(x)o.note=x;else delete o.note}))};return d}});
+RH.card({id:'notesopt',tab:'editor',title:'Notes',order:70,render:()=>{const d=document.createElement('div');
+ d.innerHTML='<div class="row"><label>Show notes on the map</label><input type="checkbox" '+(STATE.notes?'checked':'')+'></div>';
+ d.querySelector('input').onchange=e=>{STATE.notes=e.target.checked;SS('rh_notes',STATE.notes?'1':'0');draw()};return d}});
+
+// ===== D) duplicate with offset =====
+const DUP=window.__dupOff=window.__dupOff||{dx:1,dy:0,n:3,rot:0};
+RH.card({id:'dupoff',tab:'object',title:'Duplicate with offset',order:35,when:()=>sel.length>0,render:()=>{const d=document.createElement('div');d.className='dupo';
+ d.innerHTML='<label>Offset X<input type="number" step=".1" data-k="dx" value="'+DUP.dx+'"></label><label>Offset Y<input type="number" step=".1" data-k="dy" value="'+DUP.dy+'"></label><label>Copies<input type="number" step="1" min="1" max="100" data-k="n" value="'+DUP.n+'"></label>'
+  +'<label style="grid-column:1/4">Turn each copy by °<input type="number" step="5" data-k="rot" value="'+DUP.rot+'"></label><button type="button">Duplicate</button>';
+ d.querySelectorAll('input').forEach(i=>{i.onkeydown=e=>e.stopPropagation();i.onchange=()=>{DUP[i.dataset.k]=+i.value||0}});
+ d.querySelector('button').onclick=()=>{d.querySelectorAll('input').forEach(i=>DUP[i.dataset.k]=+i.value||0);const n=clamp(Math.round(DUP.n)||1,1,100),src=sel.slice(),made=[];
+  act(()=>{for(let i=1;i<=n;i++){const cl=src.map(o=>{const c={...o};delete c.gk;delete c.lk;if(c.spw)c.spw=c.spw.map(e=>({...e}));if(c.tg)c.tg=c.tg.slice();if(c.sp)c.sp=c.sp.slice();if(c.ties)c.ties=c.ties.map(t=>t&&{...t});
+    c.x=r3(o.x+DUP.dx*i);c.y=r3(o.y+DUP.dy*i);if(DUP.rot&&!isNpc(o))c.rot=nrm((o.rot||0)+DUP.rot*i);return c});addClones(cl);made.push(...cl)}sel=made});
+  toast(n+' cop'+(n===1?'y':'ies')+' made')};return d}});
+
+// (layer badges moved into 60_layers_ui.html)
+}
+</script>

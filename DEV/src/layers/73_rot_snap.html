@@ -1,0 +1,22 @@
+<style id="rotsnap73css">
+.rs-row{display:flex;gap:5px;flex-wrap:wrap}
+.rs-row button{flex:1 1 auto;min-width:40px;height:32px;padding:0 8px;border-radius:9px;border:2px solid #1c1c1e;background:#4a4a50;color:#fff;font:700 12px system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 0 #1c1c1e}
+.rs-row button:hover{background:#5a5a62}.rs-row button.on{background:var(--amber,#ffb43c);color:#2a1a00}
+</style>
+<script>
+// ---- v9j: Rotation snapping. Pick the snap angle with one click (Off / 5 / 15 / 22.5 / 45 / 90 degrees).
+//      Dragging the rotate handle then jumps in that step. Hold Alt = free rotation, hold Shift = 90 degrees (as before).
+//      The number box in the Selected tab also rounds to the snap angle. The choice is remembered (rh_opt.rotStep). ----
+{
+const STEPS=[[0,'Off'],[5,'5\u00B0'],[15,'15\u00B0'],[22.5,'22.5\u00B0'],[45,'45\u00B0'],[90,'90\u00B0']];
+const setStep=v=>{opt.rotStep=v;try{localStorage.setItem('rh_opt',JSON.stringify(opt))}catch(e){}try{panel()}catch(e){}try{draw()}catch(e){}try{RH.toast(v?'Rotation snaps to '+v+'\u00B0':'Rotation snap off')}catch(e){}};
+const render=()=>{const d=document.createElement('div'),row=document.createElement('div');row.className='rs-row';
+ STEPS.forEach(([v,t])=>{const b=document.createElement('button');b.type='button';b.textContent=t;if((+opt.rotStep||0)===v)b.className='on';b.onclick=()=>setStep(v);row.appendChild(b)});
+ d.appendChild(row);const h=document.createElement('p');h.className='hint';h.textContent='Drag the rotate handle to turn in steps. Alt = free, Shift = 90\u00B0.';d.appendChild(h);return d};
+RH.card({id:'rotsnap',tab:'object',title:'Rotation snap',order:3,when:()=>sel.length>0,render});
+RH.card({id:'rotsnap2',tab:'editor',title:'Rotation snap',order:3,when:()=>true,render});
+RH.command({title:'Rotation snap: cycle (off / 15 / 45 / 90)',run:()=>{const c=[0,15,45,90],i=c.indexOf(+opt.rotStep||0);setStep(c[(i+1)%c.length])}});
+// the angle box rounds to the snap step too
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.matches||!t.matches('input[data-k="ang"]'))return;const st=+opt.rotStep||0;if(st>0){const v=Math.round((+t.value||0)/st)*st;if(v!==+t.value)t.value=v}},true);
+}
+</script>

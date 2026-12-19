@@ -1,0 +1,201 @@
+<style id="v3css">
+/* ===== v3: one consistent look for every panel, plus quality-of-life tools ===== */
+#right .ptabs{position:sticky;top:-8px;z-index:3;margin:-8px -8px 10px;padding:8px;background:var(--panel);border-bottom:1px solid var(--line)}
+#right .card>h3{display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
+#right .card>h3::after{content:'';margin-left:auto;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translate(-2px,-2px);opacity:.6;transition:transform .15s}
+#right .card.v3fold>h3::after{transform:rotate(-45deg)}
+#right .card.v3fold>h3{margin-bottom:0;border-bottom:0;padding-bottom:0}
+#right .card.v3fold>:not(h3){display:none!important}
+#right .card.v3main{border-color:var(--amber)}
+.v3badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#17181c;color:var(--amber);font:700 11px/18px system-ui,sans-serif;text-align:center;margin-left:4px}
+.ptabs button.on .v3badge{background:#2a2000}
+#right .ptabs button{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center}
+#right .row label.v3scrub{cursor:ew-resize}
+#right .row label.v3scrub:hover{color:var(--amber)}
+.v3empty p{margin:6px 0}
+.v3steps{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.v3steps li{display:flex;gap:8px;align-items:flex-start;padding:7px 8px;border-radius:8px;background:#17181c;border:1px solid var(--line)}
+.v3steps li i{display:block;flex:none;width:18px;height:18px;border-radius:50%;border:2px solid #8a7a50;margin-top:1px}.v3steps .v3d{display:block;color:var(--dim);font-size:12px;font-weight:400}#right .v3empty>h3{cursor:default}#right .v3empty>h3::after{display:none}.v3empty .v3d{color:var(--dim);font-size:12px}
+.v3steps li.ok{opacity:.55}.v3steps li.ok i{background:var(--amber);border-color:var(--amber)}
+.v3win{display:grid;gap:6px;margin-top:6px}
+.v3win label.opt{display:flex;gap:8px;align-items:flex-start;padding:8px;border-radius:8px;background:#17181c;border:1px solid var(--line);cursor:pointer}
+.v3win label.opt.on{border-color:var(--amber);background:#3a3018}
+.v3win label.opt input{margin-top:2px;accent-color:var(--amber)}
+.v3win label.opt b{display:block}.v3win label.opt small{color:var(--dim)}
+.v3win .sub{display:flex;gap:6px;align-items:center;margin:4px 0 0 26px}
+.v3warn{color:#ffb4a8;font-size:12px;margin-top:6px}
+#status{display:flex!important;gap:12px;align-items:center;left:8px!important;bottom:8px!important;padding:3px 10px;border-radius:8px;background:#17181ccc;border:1px solid var(--line);color:var(--dim);font-size:12px}
+#status b{color:var(--text);font-weight:600}
+#hud{display:none!important}
+#v3pal,#v3help{position:fixed;inset:0;z-index:100001;display:none;align-items:flex-start;justify-content:center;padding-top:12vh;background:#0009}
+#v3pal.on,#v3help.on{display:flex}
+#v3pal .box{width:min(560px,92vw);background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 60px #000a;overflow:hidden}
+#v3pal input{width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;background:#17181c;padding:14px 16px;font-size:16px}
+#v3pal input:focus{outline:none}
+#v3pal ul{list-style:none;margin:0;padding:6px;max-height:52vh;overflow:auto}
+#v3pal li{display:flex;gap:10px;align-items:center;padding:7px 10px;border-radius:8px;cursor:pointer}
+#v3pal li.on{background:#3a3018;color:#fff}
+#v3pal li img{width:34px;height:24px;object-fit:contain}
+#v3pal li .k{margin-left:auto;color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+#v3pal .foot{padding:7px 14px;color:var(--dim);font-size:12px;border-top:1px solid var(--line)}
+kbd{display:inline-block;min-width:20px;padding:1px 6px;border-radius:5px;background:#17181c;border:1px solid var(--line);border-bottom-width:2px;font:600 11px/16px system-ui,sans-serif;text-align:center;color:var(--text)}
+#v3help .box{width:min(760px,94vw);max-height:78vh;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 60px #000a}
+#v3help header{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+#v3help header h2{margin:0;flex:1;font:400 20px Boncegro,"Arial Black",sans-serif;color:var(--amber);letter-spacing:.5px}
+#v3help nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px 0}
+#v3help nav button.on{background:var(--amber);color:#2a2000;border-color:var(--amber)}
+#v3help .body{padding:10px 16px 16px;overflow:auto;line-height:1.55}
+#v3help table{width:100%;border-collapse:collapse}#v3help td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}#v3help td:first-child{white-space:nowrap;width:1%}
+#v3help h4{margin:14px 0 4px;color:var(--amber)}
+#v3search{display:inline-flex;align-items:center;gap:8px;color:var(--dim)!important;min-width:150px}
+#v3search kbd{margin-left:auto}
+</style>
+<div id="v3pal" role="dialog" aria-label="Search"><div class="box"><input id="v3q" placeholder="Search objects, actions, maps, settings…" autocomplete="off"><ul id="v3list"></ul><div class="foot"><kbd>↑</kbd> <kbd>↓</kbd> to choose · <kbd>Enter</kbd> to use · <kbd>Esc</kbd> to close</div></div></div>
+<div id="v3help" role="dialog" aria-label="Help"><div class="box"><header><h2>How to use the editor</h2><button type="button" id="v3hx">Close</button></header><nav id="v3hn"></nav><div class="body" id="v3hb"></div></div></div>
+<script id="v3js">
+(()=>{
+const $$=(s,r=document)=>[...r.querySelectorAll(s)],esc3=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+// ---------- WIN CONDITION: chosen per 1 Player map ----------
+const lb0=label;label=function(id){return id==='Block.Win'?'Win block':lb0(id)};
+const winOf=m=>m.winBy||(+m.survive>0?'survive':'bots');
+const winBlocks=m=>(m.pieces||[]).filter(p=>p.id==='Block.Win').length;
+const collOn=m=>m.mode==='sp'&&(winOf(m)==='collect'||(winOf(m)==='block'&&!!m.alsoCollect));
+const collBlocks=m=>(m.pieces||[]).filter(p=>p.id==='Block.Coin').length;
+const collNeed=m=>{const n=collBlocks(m),k=Math.round(+m.collectNeed)||0;return k>0?Math.min(k,Math.max(n,1)):n};
+window.__winOk=m=>{if(m.mode!=='sp')return true;const w=winOf(m);if(w==='bots')return(m.npcs||[]).length>0;if(w==='survive')return +m.survive>0;if(w==='collect')return collBlocks(m)>0;return winBlocks(m)>0&&(!m.alsoCollect||collBlocks(m)>0)};
+const winWhy=m=>{const w=winOf(m);return w==='bots'?'Add a Bot or Boss (NPCs in the object list), or pick another way to win.':w==='survive'?'Set how many seconds the player must survive.':w==='collect'?'Place at least one Collectible (search "Collectible" in the objects).':'Place a Win block (search "Win block" in the objects).'};
+// Win block only in the object list while "Win block" is the win condition
+const bp0=buildPalette;buildPalette=function(...a){try{if(M()&&M().mode==='sp'&&winOf(M())==='block')HIDE.delete('Block.Win');else HIDE.add('Block.Win');if(M()&&collOn(M()))HIDE.delete('Block.Coin');else HIDE.add('Block.Coin')}catch(e){}return bp0.apply(this,a)};
+const ap0=addPiece;addPiece=function(id,...a){if(id==='Block.Coin'&&!collOn(M())){toast('Set How to win to "Collect items" (or tick "Also collect items") first',1);return}if(id==='Block.Win'&&!(M().mode==='sp'&&winOf(M())==='block')){toast('Set How to win to "Win block" first (Map tab)',1);return}return ap0.call(this,id,...a)};
+const ac0=addClones;addClones=function(cl){if(!collOn(M())){const n=cl.length;cl=cl.filter(o=>o.id!=='Block.Coin');if(cl.length<n)toast('Collectibles were skipped: this map is not won by collecting',1)}if(!(M().mode==='sp'&&winOf(M())==='block')){const n=cl.length;cl=cl.filter(o=>o.id!=='Block.Win');if(cl.length<n)toast('Win blocks were skipped: this map is not won with a Win block',1)}return ac0.call(this,cl)};
+const mo0=mapOut;mapOut=function(m,...a){const o=mo0(m,...a);try{if(m.mode==='sp'){const w=winOf(m);o.winBy=w;if(w==='survive')o.survive=Math.min(3600,Math.round(+m.survive)||0);else delete o.survive;
+  if(w!=='survive'&&+m.timeLimit>0)o.timeLimit=Math.min(3600,Math.round(+m.timeLimit));else delete o.timeLimit;
+  if(collOn(m)){o.collect=Math.max(1,collNeed(m));if(w==='block')o.collectGate=1;else delete o.collectGate}else{delete o.collect;delete o.collectGate}
+  delete o.alsoCollect;
+  delete o.collectNeed;
+  o.pieces=o.pieces.map(q=>q.id==='Block.Win'?(w==='block'?{...q,id:'Block.Touch',win:1}:null):q.id==='Block.Coin'?(collOn(m)?{...q,id:'Block.Touch',coll:1}:null):q).filter(Boolean)}}catch(e){}return o};
+function winCard(m){const w=winOf(m),nb=(m.npcs||[]).length,nw=winBlocks(m),nco=collBlocks(m),c=document.createElement('div');c.className='card';c.id='v3winCard';
+  const tlf='<div class="sub" title="Optional timer: the player must win before this many seconds pass, or the level is lost. 0 = no time limit.">Time limit (s, 0 = none) <input class="v3tl" type="number" min="0" max="3600" step="1" style="width:80px" value="'+(+m.timeLimit>0?Math.round(+m.timeLimit):0)+'"></div>';
+  const opt=(k,t,s,extra)=>`<label class="opt ${w===k?'on':''}"><input type="radio" name="v3w" value="${k}" ${w===k?'checked':''}><span><b>${t}</b><small>${s}</small>${w===k&&extra?extra:''}</span></label>`;
+  c.innerHTML='<h3>How to win</h3><div class="v3win">'
+   +opt('bots','Defeat all bots','The normal game: knock out every Bot and Boss. '+nb+' placed.',tlf)
+   +opt('survive','Survive a timer','Stay alive until the countdown hits zero. Bots are optional.','<div class="sub">Seconds <input id="v3sec" type="number" min="1" max="3600" step="1" style="width:80px" value="'+(+m.survive>0?Math.round(+m.survive):30)+'"></div>')
+   +opt('block','Touch the Win block','Reach the yellow Win block. Bots are optional. '+nw+' placed.','<div class="sub"><button type="button" id="v3addwin">+ Add Win block</button></div><div class="sub" title="The Win block only works after the player has collected the items."><label><input type="checkbox" id="v3also"'+(m.alsoCollect?' checked':'')+'> Also collect items first</label></div>'+(m.alsoCollect?'<div class="sub"><button type="button" id="v3addcoll">+ Add Collectible</button> '+nco+' placed</div><div class="sub">Collect <input id="v3cn" type="number" min="0" max="999" step="1" style="width:70px" value="'+(Math.round(+m.collectNeed)||0)+'"> first (0 = all '+nco+')</div>':'')+tlf)
+   +opt('collect','Collect items','Pick up the gold Collectibles to win. Bots are optional. '+nco+' placed.','<div class="sub"><button type="button" id="v3addcoll">+ Add Collectible</button></div><div class="sub" title="How many the player must collect. 0 = all of them.">Collect <input id="v3cn" type="number" min="0" max="999" step="1" style="width:70px" value="'+(Math.round(+m.collectNeed)||0)+'"> to win (0 = all '+nco+')</div>'+tlf)
+   +'</div>'+(window.__winOk(m)?'':'<div class="v3warn">⚠ Not winnable yet. '+winWhy(m)+'</div>');
+  c.querySelectorAll('input[name=v3w]').forEach(r=>r.onchange=()=>{const k=r.value,cnt=winBlocks(m);
+    const cc=collBlocks(m);
+    if(k!=='block'&&cnt&&!confirm('This removes the '+cnt+' Win block'+(cnt>1?'s':'')+' from the map. Continue?')){panel();return}
+    if(k!=='collect'&&!(k==='block'&&m.alsoCollect)&&cc&&!confirm('This removes the '+cc+' Collectible'+(cc>1?'s':'')+' from the map. Continue?')){panel();return}
+    act(()=>{m.winBy=k;if(k!=='block')m.pieces=m.pieces.filter(p=>p.id!=='Block.Win');if(k!=='block')delete m.alsoCollect;if(k!=='collect'&&!(k==='block'&&m.alsoCollect)){m.pieces=m.pieces.filter(p=>p.id!=='Block.Coin');delete m.collectNeed}if(k==='survive'&&!(+m.survive>0))m.survive=30;if(k!=='survive')delete m.survive;if(k==='survive')delete m.timeLimit;sel=sel.filter(p=>m.pieces.includes(p)||(m.npcs||[]).includes(p))});buildPalette()});
+  const s=c.querySelector('#v3sec');if(s)s.onchange=()=>act(()=>{const v=Math.round(+s.value);m.survive=Math.max(1,Math.min(3600,v||1))});
+  c.querySelectorAll('.v3tl').forEach(tl=>tl.onchange=()=>act(()=>{const v=Math.round(+tl.value);if(v>0)m.timeLimit=Math.min(3600,v);else delete m.timeLimit}));
+  const al=c.querySelector('#v3also');if(al)al.onchange=()=>{if(!al.checked&&collBlocks(m)&&!confirm('This removes the Collectibles from the map. Continue?')){al.checked=true;return}act(()=>{if(al.checked)m.alsoCollect=true;else{delete m.alsoCollect;delete m.collectNeed;m.pieces=m.pieces.filter(p=>p.id!=='Block.Coin')}})};
+  const cn=c.querySelector('#v3cn');if(cn)cn.onchange=()=>act(()=>{const v=Math.round(+cn.value);if(v>0)m.collectNeed=Math.min(999,v);else delete m.collectNeed});
+  const ac=c.querySelector('#v3addcoll');if(ac)ac.onclick=()=>addPiece('Block.Coin',view.x,view.y);
+  const ab=c.querySelector('#v3addwin');if(ab)ab.onclick=()=>addPiece('Block.Win',view.x,view.y);
+  return c}
+
+// ---------- RIGHT PANEL: right tab, right order, foldable cards ----------
+const TAB_MAP=['How to win','Map','Start points','Level music'],TAB_ED=['Editor settings'];
+const ORDER=['Win Block','Touch Block','Touch targets','Attach','Rope','Rope platform','Image','Physics','Behaviour','Motion','Look','Actions','Align & arrange','Custom object'];
+let tab3='object',lastOne=null;const folds=LS.get('v3folds',{});
+const titleOf=c=>((c.querySelector(':scope>h3')||{}).textContent||'').trim();
+const p0=panel;panel=function(...a){const r0=p0.apply(this,a);try{organize()}catch(e){console.warn('v3 panel',e)}return r0};
+function organize(){const R=$('#right'),m=M();if(!R||!m)return;
+  const one=sel[0]||selSp||null;if(one!==lastOne){tab3=one?'object':(tab3==='object'?'map':tab3||'map');lastOne=one}
+  const sv=$('#surviveCard');if(sv)sv.remove();
+  if(window.RH&&RH._inject)try{RH._inject(R,m,one)}catch(e){console.warn('RH card',e)}
+  if(m.mode==='sp'){R.appendChild(winCard(m))}
+  let bar=R.querySelector('.ptabs');
+  const cards=$$(':scope>.card',R);
+  const tabOf=c=>{if(c.dataset&&c.dataset.rhTab)return c.dataset.rhTab;const t=titleOf(c);if(TAB_MAP.includes(t)||c.id==='musicCard')return'map';if(TAB_ED.includes(t))return'editor';return'object'};
+  // the selected object's own card (its type name) goes first, then the known cards in a fixed order
+  const rank=c=>{if(c.dataset&&c.dataset.rhOrder)return +c.dataset.rhOrder;const t=titleOf(c),i=ORDER.indexOf(t);if(tabOf(c)!=='object')return TAB_MAP.indexOf(t)+(c.id==='musicCard'?10:0);return i<0?(t?-1:50):i};
+  cards.sort((x,y)=>rank(x)-rank(y));
+  if(bar){bar.querySelectorAll('button').forEach(b=>{const k={Selected:'object',Map:'map',Editor:'editor'}[b.textContent.replace(/\d+$/,'').trim()];if(!k)return;b.onclick=()=>{tab3=k;panel()};b.classList.toggle('on',k===tab3);
+      if(k==='object'){const n=sel.length+(selSp?1:0);b.innerHTML='Selected'+(n?'<span class="v3badge">'+n+'</span>':'')}
+      if(k==='map'&&m.mode==='sp'&&!window.__winOk(m))b.innerHTML='Map<span class="v3badge">!</span>'});R.prepend(bar)}
+  let shown=0;
+  for(const c of cards){R.appendChild(c);const k=tabOf(c);const spOnly=!!selSp&&!sel.length;const vis=k===tab3&&!(k==='object'&&!one)&&!(spOnly&&k==='object'&&!/position|start/i.test(titleOf(c)));c.style.display=vis?'':'none';if(vis)shown++;
+    const t=titleOf(c);c.classList.toggle('v3main',k==='object'&&rank(c)===-1&&!!t);
+    const key=k+':'+t;c.classList.toggle('v3fold',!!(t&&folds[key])&&!c.classList.contains('v3main'));
+    const h=c.querySelector(':scope>h3');if(h&&!h.dataset.v3){h.dataset.v3=1;h.title='Click to fold or unfold';h.addEventListener('click',e=>{if(e.target!==h)return;folds[key]=!folds[key];LS.set('v3folds',folds);c.classList.toggle('v3fold',!!folds[key])})}
+    // drag a label sideways to change its number
+    c.querySelectorAll('.row').forEach(row=>{const l=row.querySelector(':scope>label'),i=row.querySelector('input[type=number]');if(!l||!i||l.dataset.v3)return;l.dataset.v3=1;l.classList.add('v3scrub');l.title='Drag left or right to change';
+      l.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();const x0=e.clientX,v0=+i.value||0,st=+i.step||((Math.abs(v0)>=10)?1:0.1);let moved=false;l.setPointerCapture(e.pointerId);
+        const mv=ev=>{const d=Math.round((ev.clientX-x0)/4);if(d)moved=true;let v=v0+d*st*(ev.shiftKey?10:1);if(i.min!=='')v=Math.max(+i.min,v);if(i.max!=='')v=Math.min(+i.max,v);i.value=+v.toFixed(3)};
+        const up=()=>{l.removeEventListener('pointermove',mv);l.removeEventListener('pointerup',up);if(moved)i.dispatchEvent(new Event('change',{bubbles:true}));else i.focus()};
+        l.addEventListener('pointermove',mv);l.addEventListener('pointerup',up)})})}
+  if(tab3==='object'&&!one){const e=document.createElement('div');e.className='card v3empty';e.innerHTML=emptyHtml(m);R.appendChild(e)}
+}
+function emptyHtml(m){const st=[[m.pieces.length>0,'Add objects','Click one on the left, or drag it onto the map.'],[!!(m.spawns&&m.spawns.p1),'Set where the player starts','Drag the blue start marker.']];
+  if(m.mode==='sp')st.push([window.__winOk(m),'Choose how to win','Map tab › How to win.']);
+  st.push([!!m.__played,'Playtest it','Press Playtest at the top, or Ctrl+Enter.']);
+  return '<h3>Nothing selected</h3><p class="v3d">Click an object on the map to change it. Shift+click or drag a box to pick several.</p><ul class="v3steps">'+st.map(([ok,t,s])=>'<li class="'+(ok?'ok':'')+'"><i></i><span><b>'+t+'</b><span class="v3d">'+s+'</span></span></li>').join('')+'</ul><p class="v3d" style="margin:12px 0 4px"><kbd>Ctrl</kbd> <kbd>K</kbd> search everything</p><p class="v3d" style="margin:4px 0"><kbd>?</kbd> every shortcut</p>'}
+$('#bPlay')&&$('#bPlay').addEventListener('click',()=>{try{M().__played=1}catch(e){}},true);
+
+// ---------- STATUS BAR: one bar instead of two overlapping ones ----------
+{const st=$('#status'),hud=$('#hud');if(st&&hud){const sync=()=>{const s=(st.dataset.base||'');};
+  const mo=new MutationObserver(()=>{mo.disconnect();const base=st.textContent.split(' · snap')[0];const h=hud.textContent.replace(/^\s*·\s*/,'').split(/\s*·\s*/).filter(x=>x&&!/^\d+ selected$/.test(x.trim())||false).join(' · ');st.textContent='';base.split('|').map(x=>x.trim()).filter(Boolean).forEach((x,i)=>{const s=document.createElement('span');s.textContent=x;st.appendChild(s)});if(h){const s=document.createElement('span');s.textContent=h;st.appendChild(s)}mo.observe(st,{childList:true,characterData:true,subtree:true});mo.observe(hud,{childList:true,characterData:true,subtree:true})});
+  mo.observe(st,{childList:true,characterData:true,subtree:true});mo.observe(hud,{childList:true,characterData:true,subtree:true})}}
+
+// ---------- SEARCH EVERYTHING (Ctrl+K) ----------
+const pal=$('#v3pal'),q=$('#v3q'),list=$('#v3list');let items=[],hi=0;
+function collect(){const out=[];
+  $$('#top button').forEach(b=>{if(!b.offsetParent||b.id==='v3search')return;const t=(b.dataset.tip||b.dataset.v4t||b.title||b.textContent||'').trim();if(t)out.push({t:t.split('. ')[0],k:'action',run:()=>b.click()})});
+  $$('#tools button').forEach(b=>out.push({t:'Tool: '+b.textContent.replace(/^\d\s*/,''),k:'tool',run:()=>b.click()}));
+  [['Selected','object'],['Map settings','map'],['Editor settings','editor']].forEach(([t,k])=>out.push({t:'Open '+t,k:'panel',run:()=>{tab3=k;lastOne=sel[0]||selSp||null;panel()}}));
+  if(M().mode==='sp')[['bots','Defeat all bots'],['survive','Survive a timer'],['block','Touch the Win block'],['collect','Collect items']].forEach(([k,t])=>out.push({t:'How to win: '+t,k:'win',run:()=>{tab3='map';panel();const r=document.querySelector('#v3winCard input[value='+k+']');if(r&&!r.checked){r.checked=true;r.dispatchEvent(new Event('change'))}}}));
+  out.push({t:'Help: how to use the editor',k:'help',run:()=>openHelp(0)},{t:'Keyboard shortcuts',k:'help',run:()=>openHelp(1)});
+  maps.forEach((m,i)=>{if(i!==cur)out.push({t:'Open map: '+m.name,k:'map',run:()=>openMap(i)})});
+  const blk=M().mode==='sp'&&winOf(M())==='block';
+  [...(typeof DECO!=='undefined'?DECO:[]),...CATALOG].forEach(c=>{if(HIDE.has(c.id)&&!(c.id==='Block.Win'&&blk))return;if(c.id==='Block.Win'&&!blk)return;out.push({t:c.isNpc?(c.name||label(c.id)):label(c.id),k:c.isNpc?'npc':'object',img:c.img||(c.im&&c.im.src),run:()=>{addPiece(c.id,view.x,view.y);recent(c.id)}})});
+  if(window.RH&&RH._cmds)try{RH._cmds().forEach(c=>out.push(c))}catch(e){console.warn('RH cmd',e)}
+  const rec=LS.get('v3recent',[]);out.forEach(o=>{if(o.k==='object'||o.k==='npc'){const i=rec.indexOf(o.t);o.r=i<0?99:i}});
+  return out}
+function recent(id){const t=label(id);const r=LS.get('v3recent',[]).filter(x=>x!==t);r.unshift(t);LS.set('v3recent',r.slice(0,12))}
+function score(t,s){t=t.toLowerCase();if(!s)return 1;if(t.startsWith(s))return 3;if(t.includes(' '+s))return 2;if(t.includes(s))return 1.5;let i=0;for(const ch of t)if(ch===s[i])i++;return i===s.length?1:0}
+function render(){const s=q.value.trim().toLowerCase();const all=collect();items=all.map(o=>({...o,sc:score(o.t,s)})).filter(o=>o.sc>0);
+  if(!s)items=items.filter(o=>o.k!=='object'&&o.k!=='npc').concat(all.filter(o=>(o.k==='object'||o.k==='npc')&&o.r<99).sort((a,b)=>a.r-b.r).map(o=>({...o,k:'recent'})));
+  else items.sort((a,b)=>b.sc-a.sc);items=items.slice(0,60);hi=Math.min(hi,Math.max(0,items.length-1));
+  list.innerHTML=items.length?items.map((o,i)=>'<li data-i="'+i+'" class="'+(i===hi?'on':'')+'">'+(o.img?'<img src="'+esc3(o.img)+'" alt="">':'')+'<span>'+esc3(o.t)+'</span><span class="k">'+o.k+'</span></li>').join(''):'<li>No match</li>';
+  const on=list.querySelector('li.on');if(on)on.scrollIntoView({block:'nearest'})}
+function openPal(){if(mapsOpen)return;pal.classList.add('on');q.value='';hi=0;render();setTimeout(()=>q.focus(),0)}
+function closePal(){pal.classList.remove('on');q.blur()}
+function use(i){const o=items[i];if(!o||!o.run)return;closePal();try{o.run()}catch(e){console.warn(e)}}
+q.addEventListener('input',()=>{hi=0;render()});
+q.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){hi=Math.min(items.length-1,hi+1);render();e.preventDefault()}else if(e.key==='ArrowUp'){hi=Math.max(0,hi-1);render();e.preventDefault()}else if(e.key==='Enter'){use(hi);e.preventDefault()}else if(e.key==='Escape'){closePal();e.preventDefault()}e.stopPropagation()});
+list.addEventListener('mousemove',e=>{const li=e.target.closest('li[data-i]');if(li&&+li.dataset.i!==hi){hi=+li.dataset.i;$$('li',list).forEach(x=>x.classList.toggle('on',+x.dataset.i===hi))}});
+list.addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(li)use(+li.dataset.i)});
+pal.addEventListener('mousedown',e=>{if(e.target===pal)closePal()});
+{const b=document.createElement('button');b.id='v3search';b.type='button';b.title='Search objects, actions, maps and settings (Ctrl+K)';b.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Search</span><kbd>Ctrl K</kbd>';b.onclick=openPal;
+  const g=$('#bGuide')||$('#bHelp');if(g)g.before(b)}
+
+// ---------- HELP: short pages instead of one wall of text ----------
+const HELP=[['Basics',`<h4>Make a map in 4 steps</h4><ol><li><b>Add objects.</b> Click a card on the left (it follows your clicks until <kbd>Esc</kbd>) or drag it onto the map. Drop an image file on the map to add a picture.</li><li><b>Set the start.</b> Drag the blue marker to where the player begins (red = player 2 in 2 Player maps).</li><li><b>Choose how to win</b> (1 Player): Map tab › How to win. Defeat all bots, survive a timer, or touch the yellow Win block.</li><li><b>Playtest</b> with the button at the top or <kbd>Ctrl</kbd> <kbd>Enter</kbd>. Your work saves by itself.</li></ol><h4>Getting around</h4><p>Drag empty space (or hold <kbd>Space</kbd>, or right-drag) to pan. Mouse wheel zooms. <b>Fit</b> shows the whole map. The dashed frame is what the camera sees.</p><h4>Can't find something?</h4><p>Press <kbd>Ctrl</kbd> <kbd>K</kbd> and type: objects, actions, maps and settings all show up. <b>Where is it?</b> finds any setting.</p>`],
+ ['Shortcuts',null],
+ ['Selecting & moving',`<p><b>Select</b> by clicking. <kbd>Shift</kbd>+click adds or removes. Drag a box on empty space with Multi on (or holding <kbd>Shift</kbd>). Click a selected object again to pick the one behind it.</p><p><b>Move</b> by dragging. The red and green arrows move along one axis; hold <kbd>Shift</kbd> to keep it straight, <kbd>Alt</kbd> to turn snapping off. Press <kbd>D</kbd> while dragging to leave a copy behind.</p><p><b>Change numbers fast:</b> in the right panel, drag a setting's label left or right (hold <kbd>Shift</kbd> for bigger steps).</p><p><b>Fold cards</b> you don't use by clicking their heading. They stay folded.</p>`],
+ ['1 Player',`<p>Open <b>NPCs</b> in the object list to place the Bot (the normal opponent) or a Boss (one boss per map). <kbd>F</kbd> turns an NPC around.</p><h4>How to win</h4><p><b>Defeat all bots:</b> the normal game. Needs at least one Bot or Boss.<br><b>Survive a timer:</b> a countdown shows in game; reaching zero wins. No bots needed.<br><b>Touch the Win block:</b> the yellow Win block appears in the object list only with this choice. Touching it wins. No bots needed.</p>`],
+ ['Special blocks',`<p><b>Touch Block</b> (blue): when something unanchored touches it, chosen objects vanish, move, resize or new ones spawn (Bots too). Pick what triggers it: players, bots or objects.</p><p><b>Kill Block</b> (red): touching it kills. Balls and weapons pass through.</p><p><b>Win block</b> (yellow): the player wins by touching it.</p><p>Spinners show their direction (amber arrow) and moving platforms their path (cyan). <b>Motion</b> / <b>Animate</b> at the top right hide or pause this.</p>`]];
+const KEYS=[['Ctrl K','Search everything'],['?','This list'],['Ctrl Enter','Playtest'],['Ctrl S','Save · Ctrl Shift S exports this map'],['Ctrl Z / Ctrl Y','Undo / redo'],['Ctrl C / X / V','Copy, cut, paste (also between maps)'],['Ctrl D','Duplicate'],['Ctrl A','Select all'],['Ctrl G / Ctrl Shift G','Group / ungroup'],['Del','Delete'],['1 2 3','Move, Rotate, Scale tool'],['R / Shift R','Rotate 90° right / left'],['F / Shift F','Flip left-right / up-down'],['M','Mirrored copy'],['+ / −','Bigger / smaller'],['Arrows','Nudge (Shift = further)'],['S','Snap on / off'],['G','Grid on / off'],['Q / E','Moving platform starts at end A / B'],['Space + drag','Pan'],['Alt + drag','Copy while dragging'],['Esc','Stop placing / close']];
+const hv=$('#v3help'),hn=$('#v3hn'),hb=$('#v3hb');let hp=0;
+function drawHelp(){hn.innerHTML=HELP.map((h,i)=>'<button type="button" class="'+(i===hp?'on':'')+'" data-i="'+i+'">'+h[0]+'</button>').join('');
+  hb.innerHTML=HELP[hp][1]||'<table>'+KEYS.map(([k,d])=>'<tr><td>'+k.split(' ').map(x=>x==='/'||x==='+'&&k.includes('drag')?x:'<kbd>'+x+'</kbd>').join(' ')+'</td><td>'+d+'</td></tr>').join('')+'</table>';
+  hn.querySelectorAll('button').forEach(b=>b.onclick=()=>{hp=+b.dataset.i;drawHelp()})}
+function openHelp(i){hp=i||0;drawHelp();hv.classList.add('on')}
+$('#v3hx').onclick=()=>hv.classList.remove('on');hv.addEventListener('mousedown',e=>{if(e.target===hv)hv.classList.remove('on')});
+{const b=$('#bHelp');if(b)b.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();openHelp(0)},true)}
+
+addEventListener('keydown',e=>{const typing=/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||'');
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();e.stopImmediatePropagation();pal.classList.contains('on')?closePal():openPal();return}
+  if(e.key==='Escape'&&hv.classList.contains('on')){hv.classList.remove('on');e.stopImmediatePropagation();return}
+  if(!typing&&e.key==='?'&&!mapsOpen){e.preventDefault();openHelp(1)}},true);
+
+window.__v3={openPal,openHelp,closePal,tab:k=>{if(k){tab3=k;lastOne=sel[0]||selSp||null;panel()}return tab3},helpPages:HELP,keys:KEYS,drawHelp};
+try{buildPalette();panel();draw()}catch(e){}
+})();
+</script>
+

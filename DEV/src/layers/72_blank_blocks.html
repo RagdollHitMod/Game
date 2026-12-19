@@ -1,0 +1,57 @@
+<style id="blank72css">
+.bk-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.bk-row input[type=color]{-webkit-appearance:none;appearance:none;flex:none;width:52px;height:38px;padding:0;border:2px solid #1c1c1e;border-radius:9px;background:none;cursor:pointer;box-shadow:0 3px 0 #1c1c1e}
+.bk-row input[type=color]::-webkit-color-swatch-wrapper{padding:3px}.bk-row input[type=color]::-webkit-color-swatch{border:0;border-radius:5px}
+.bk-row input[type=text]{flex:1;min-width:0;text-transform:lowercase;font-family:ui-monospace,Menlo,monospace}
+.bk-sw{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.bk-sw button{aspect-ratio:1;padding:0;border-radius:8px;border:2px solid #1c1c1e;cursor:pointer;box-shadow:0 2px 0 #1c1c1e}
+.bk-sw button:hover{transform:translateY(-1px);outline:2px solid #fff}
+.bk-sw button.on{outline:3px solid var(--amber,#ffb43c)}
+</style>
+<script>
+// ---- v7: Blank blocks. "Solid Block" (square / rectangle) and "Circle Block": plain coloured parts with real collision.
+//      Pick any colour in the Selected tab. Both can be anchored (default) or un-anchored (Behaviour > Anchored off = a loose physics object).
+//      Saved as pieces {id:'Block.Solid'|'Block.Circle', col:'#rrggbb'}; the importer (apply.py make_blank) builds them. ----
+{
+const IDS=['Block.Solid','Block.Circle','Block.Ice','Block.Bounce','Block.Sticky','Block.Slow'],DEFC='#8a8a96',DEFS={'Block.Ice':'#a8e6ff','Block.Bounce':'#4ade80','Block.Sticky':'#b45cff','Block.Slow':'#c98a4b'},HEX=/^#[0-9a-f]{6}$/i;
+const NAMES={'Block.Solid':'Solid Block','Block.Circle':'Circle Block','Block.Ice':'Ice Block','Block.Bounce':'Bounce Block','Block.Sticky':'Sticky Block','Block.Slow':'Slow Block','Block.Blank':'Blank Blocks'};
+const isBl=p=>p&&!isNpc(p)&&IDS.includes(p.id);
+const colOf=p=>HEX.test(p&&p.col||'')?p.col.toLowerCase():(DEFS[p&&p.id]||DEFC);
+const bnOf=p=>{const v=+(p&&p.bn);return v>=0&&v<=1.5&&p&&p.bn!=null?v:0.9};
+function mkImg(id,col){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle=col;
+ if(id==='Block.Circle'){g.beginPath();g.arc(64,64,63,0,Math.PI*2);g.fill()}else g.fillRect(0,0,128,128);c.complete=true;c.naturalWidth=c.naturalHeight=128;return c}
+const base=byId['Block.Touch'];
+for(const id of IDS){if(byId[id])continue;const c=mkImg(id,DEFS[id]||DEFC),u=c.toDataURL();const e={...base,id,name:NAMES[id],img:u,prev:u,im:c};byId[id]=e;CATALOG.push(e)}
+for(const id of IDS)STATIC_P.add(id);   // anchored by default; the Anchored switch turns that off
+const lab0=label;label=function(id){return NAMES[id]||lab0(id)};for(const k in labelCache)if(NAMES[k])delete labelCache[k];
+const base0=baseOf;baseOf=c=>IDS.includes(c.id)?'Block.Blank':base0(c);
+// each piece is drawn in its own colour
+const cache={},look0=look;look=function(p){if(isBl(p)){const col=colOf(p),k=p.id+col;return cache[k]||(cache[k]={...byId[p.id],im:mkImg(p.id,col)})}return look0(p)};
+// the colour goes into the export (the exported pieces keep the order of m.pieces)
+const mo0=mapOut;mapOut=function(m,...a){const o=mo0.call(this,m,...a);try{m.pieces.forEach((p,i)=>{if(isBl(p)&&o.pieces[i]){o.pieces[i].col=colOf(p);if(p.id==='Block.Bounce')o.pieces[i].bn=bnOf(p)}})}catch(e){console.warn('blank col',e)}return o};
+
+// Surface cards: Ice has no friction (fixed), Bounce has an adjustable bounciness
+RH.card({id:'surfinfo',tab:'object',title:'Surface',order:1,when:()=>sel.length>0&&sel.every(p=>isBl(p)&&(p.id==='Block.Ice'||p.id==='Block.Bounce'||p.id==='Block.Sticky'||p.id==='Block.Slow')),render:()=>{
+ const d=document.createElement('div'),allB=sel.every(p=>p.id==='Block.Bounce');
+ if(allB){const v=bnOf(sel[0]);d.innerHTML='<div class="row"><label>Bounciness</label><input type="number" class="bk-bn" min="0" max="1.5" step="0.05" value="'+v+'" style="width:80px"></div><p class="hint">0 = no bounce, 1 = full bounce, above 1 = launches things higher each time. Default 0.9.</p>';
+  d.querySelector('.bk-bn').onchange=e=>{const n=Math.max(0,Math.min(1.5,+e.target.value||0));act(()=>{sel.filter(p=>p.id==='Block.Bounce').forEach(p=>p.bn=n)})}}
+ else d.innerHTML=sel[0].id==='Block.Sticky'?'<p class="hint">Sticky: very high friction, things grip hard and barely slide.</p>':sel[0].id==='Block.Slow'?'<p class="hint">Slow: extra friction, so movement across it is slowed down.</p>':'<p class="hint">Ice: no friction at all, so players and objects slide. Anchored by default; Behaviour &gt; Anchored off makes a sliding loose block.</p>';
+ return d}});
+
+// Colour card in the Selected tab
+let orig=null;
+const SW=['#8a8a96','#ffffff','#1f1f24','#e0463c','#f08a1c','#ffd23a','#4ade80','#2fb8c9','#3b82f6','#8a4fe0','#e84fa0','#8a5a2b','#c9a46b','#5a6b3b','#ff9a9a','#9ad0ff'];
+const apply=c=>act(()=>{sel.filter(isBl).forEach(p=>p.col=c)});
+const finish=c=>{if(orig){orig.forEach(([p,v])=>{if(v===undefined)delete p.col;else p.col=v});orig=null}apply(c)};
+RH.card({id:'blankcol',tab:'object',title:'Colour',order:2,when:()=>sel.length>0&&sel.every(isBl),render:()=>{
+ const cur=colOf(sel[0]),d=document.createElement('div');
+ d.innerHTML='<div class="bk-row"><input type="color" class="bk-pick" aria-label="Colour"><input type="text" class="bk-hex" maxlength="7" spellcheck="false" aria-label="Hex colour"></div><div class="bk-sw"></div><p class="hint">Plain part with real collision. Behaviour &gt; Anchored off makes it a loose physics object.</p>';
+ const pick=d.querySelector('.bk-pick'),hex=d.querySelector('.bk-hex'),sw=d.querySelector('.bk-sw');pick.value=cur;hex.value=cur;
+ pick.oninput=e=>{if(!orig)orig=sel.filter(isBl).map(p=>[p,p.col]);sel.filter(isBl).forEach(p=>p.col=e.target.value);hex.value=e.target.value;draw()};
+ pick.onchange=e=>finish(e.target.value);
+ hex.onchange=e=>{let v=e.target.value.trim();if(v[0]!=='#')v='#'+v;if(HEX.test(v))finish(v.toLowerCase());else{toast('Use a colour like #3b82f6',1);hex.value=cur}};
+ SW.forEach(c=>{const b=document.createElement('button');b.type='button';b.style.background=c;b.title=c;b.setAttribute('aria-label',c);if(c===cur)b.className='on';b.onclick=()=>finish(c);sw.appendChild(b)});
+ return d}});
+try{buildPalette();draw()}catch(e){}
+}
+</script>

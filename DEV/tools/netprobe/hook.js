@@ -1,0 +1,22 @@
+const { chromium } = require('playwright'); const cp=require('child_process');
+const ROOT=process.argv[2];
+const HOOK=`(()=>{const M=window.unityGame.Module;
+ let T=null;for(const k in M.asm){try{if(M.asm[k] instanceof WebAssembly.Table){T=M.asm[k];break;}}catch(e){}} if(!T) return 'no table';
+ const IDX=77881; const orig=T.get(IDX); if(!orig) return 'no fn at idx';
+ const bytes=new Uint8Array([0,97,115,109,1,0,0,0, 1,6,1,96,2,127,127,0, 2,13,2,1,101,1,102,0,0,1,101,1,108,0,0, 3,2,1,0, 7,5,1,1,119,0,2, 10,16,1,14,0,32,0,32,1,16,0,32,0,32,1,16,1,11]);
+ window.__B={}; window.__calls=0;
+ const log=(self,ptr)=>{window.__calls++;const H=M.HEAPF32;window.__B[self]=[H[ptr>>2],H[(ptr>>2)+1]];};
+ const inst=new WebAssembly.Instance(new WebAssembly.Module(bytes),{e:{f:orig,l:log}});
+ T.set(IDX,inst.exports.w); return 'hooked len='+T.length;})()`;
+(async()=>{
+ const srv=cp.spawn('python3',['-I','-m','http.server','8148','-d',ROOT],{stdio:'ignore'}); await new Promise(r=>setTimeout(r,800));
+ const b=await chromium.launch({args:['--no-sandbox','--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+ const p=await b.newPage({viewport:{width:1100,height:650}}); p.on('pageerror',e=>console.log('PAGEERR',String(e).slice(0,200)));
+ await p.goto('http://localhost:8148/index.html'); await p.waitForTimeout(11000);
+ console.log(await p.evaluate(HOOK));
+ await p.mouse.click(820,400); await p.waitForTimeout(5000);
+ const r=await p.evaluate(()=>({calls:window.__calls,n:Object.keys(window.__B).length,s:Object.entries(window.__B).slice(0,50).map(([k,v])=>k+':'+v[0].toFixed(2)+','+v[1].toFixed(2))}));
+ console.log(r.calls,r.n); console.log(r.s.join('\n'));
+ await p.screenshot({path:'hook.png'});
+ await b.close(); srv.kill();
+})();

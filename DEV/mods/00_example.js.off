@@ -1,0 +1,25 @@
+// EXAMPLE MOD. Rename this file to 00_example.js (drop the ".off"), run  python3 DEV/tools/build.py  and reload the editor.
+// Every .js / .css file in DEV/mods is added to the end of editor.html, so mods never touch the core files.
+// If a mod throws an error the editor keeps working (the error shows in the browser console).
+
+// 1) A card in the settings panel (tab: 'object' = Selected, 'map' = Map, 'editor' = Editor)
+RH.card({
+  id: 'count', tab: 'map', title: 'Counter', order: 90,
+  render: (m) => `<p class="hint">This map has <b>${m.pieces.length}</b> objects.</p>`
+});
+
+// 2) A Ctrl+K command (also shown when you search)
+RH.command({ title: 'Select every object', run: () => document.getElementById('bAll').click() });
+
+// 3) A keyboard shortcut (shows up in the Shortcuts help page too)
+RH.key('ctrl+shift+u', 'Say hello', () => RH.toast('Hello from a mod'));
+
+// 4) A button in the top bar (group: 'edit' | 'pick' | 'view' | 'help' | 'act')
+RH.toolbar({
+  id: 'bHello', group: 'view', tip: 'Hello', keys: 'Ctrl Shift U', desc: 'Shows a message.',
+  icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg>',
+  run: () => RH.toast('Hello!')
+});
+
+// 5) A page in the Help window
+RH.help('My mod', '<p>Explain how your feature works here.</p>');

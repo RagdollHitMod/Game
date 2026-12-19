@@ -1,0 +1,23 @@
+<script>
+// ---- v7e: Collectible (win condition "Collect items"). A gold coin the player picks up by touching it. Only in the object list while
+//      Map tab > How to win = "Collect items" (10_v3.html shows / hides it). Saved as Block.Coin in the editor and exported as
+//      {id:'Block.Touch', coll:1}; the importer (apply.py link_touch, child-count bit 64) + wasm patch (patch_touch.py collectpatch) do the rest. ----
+{
+const ID='Block.Coin';
+const mkCoin=()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#ffe21a';g.beginPath();g.arc(64,64,63,0,Math.PI*2);g.fill();return c};
+const cv=mkCoin(),u=cv.toDataURL();cv.complete=true;cv.naturalWidth=cv.naturalHeight=128;
+const base=byId['Block.Touch'];
+if(!byId[ID]){const e={...base,id:ID,name:'Collectible',img:u,prev:u,im:cv};byId[ID]=e;CATALOG.push(e)}
+STATIC_P.add(ID);
+const lab0=label;label=function(id){return id===ID?'Collectible':lab0(id)};delete labelCache[ID];
+const base0=baseOf;baseOf=c=>c.id===ID?'Block.Special':base0(c);
+const look0=look;look=function(p){return p&&p.id==='Block.Touch'&&p.coll?byId[ID]:look0(p)};
+const ap0=addPiece;addPiece=function(id,x,y){
+ if(id!==ID)return ap0.apply(this,arguments);
+ const m=M();if(!(m.mode==='sp'&&(m.winBy==='collect'||(m.winBy==='block'&&m.alsoCollect)))){toast('Set How to win to "Collect items" (or tick "Also collect items") first',1);return}
+ return act(()=>{const p={id:ID,x:sn(x),y:sn(y),rot:0,scale:.6,an:true,nc:true,ng:true};m.pieces.push(p);sel=[p]})};
+// collectibles can never be grabbed (the importer also forces it)
+const mo0=mapOut;mapOut=function(m,...a){try{for(const q of m.pieces||[])if(q.id===ID){q.ng=true;q.an=true}}catch(e){}return mo0.call(this,m,...a)};
+buildPalette();
+}
+</script>
